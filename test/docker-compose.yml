@@ -1,0 +1,37 @@
+name: estapar-load-test
+
+services:
+  k6-load:
+    image: grafana/k6:2.0.0
+    user: root
+    environment:
+      K6_NO_USAGE_REPORT: "true"
+      BASE_URL: ${BASE_URL:-http://host.docker.internal:3003}
+      TARGET_VUS: ${TARGET_VUS:-20}
+      RAMP_UP: ${RAMP_UP:-15s}
+      STEADY: ${STEADY:-45s}
+      RAMP_DOWN: ${RAMP_DOWN:-10s}
+      PACING_SECONDS: ${PACING_SECONDS:-0.1}
+      REQUEST_TIMEOUT: ${REQUEST_TIMEOUT:-2s}
+    volumes:
+      - .:/test
+    working_dir: /test
+    command: run /test/test.js
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    profiles: [load]
+
+  k6-smoke:
+    image: grafana/k6:2.0.0
+    user: root
+    environment:
+      K6_NO_USAGE_REPORT: "true"
+      BASE_URL: ${BASE_URL:-http://host.docker.internal:3003}
+      REQUEST_TIMEOUT: ${REQUEST_TIMEOUT:-2s}
+    volumes:
+      - .:/test
+    working_dir: /test
+    command: run /test/smoke.js
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    profiles: [smoke]

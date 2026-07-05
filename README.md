@@ -262,6 +262,17 @@ Para executar somente a integração:
 
 O teste de integração cria MySQL e Kafka descartáveis, aplica todas as migrations, percorre `ENTRY → PARKED → EXIT`, verifica faturamento, snapshots, idempotência concorrente e consome os três eventos publicados. Sem Docker, os cenários Testcontainers são ignorados e os demais testes continuam executando.
 
+### Testes de carga
+
+A pasta `test` contém cenários k6 de smoke e carga, além de um dataset com as 30 vagas fornecidas pelo simulador. Cada VU executa o fluxo completo e utiliza uma vaga exclusiva.
+
+```bash
+docker compose -f test/docker-compose.yml --profile smoke run --rm k6-smoke
+docker compose -f test/docker-compose.yml --profile load run --rm k6-load
+```
+
+As opções de volume, duração, thresholds e resultados estão documentadas em [`test/README.md`](test/README.md).
+
 ## Configuração
 
 | Variável | Padrão | Descrição |
