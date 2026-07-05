@@ -1,0 +1,39 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    image: estapar-parking:local
+    environment:
+      SERVER_PORT: 3003
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-estapar}
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-estapar}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-estapar}
+      GARAGE_SIMULATOR_BASE_URL: ${GARAGE_SIMULATOR_BASE_URL:-http://host.docker.internal:8080}
+    ports:
+      - "${APP_PORT:-3003}:3003"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  mysql:
+    image: ${MYSQL_IMAGE:-mysql:8.4.10}
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-estapar}
+      MYSQL_USER: ${MYSQL_USER:-estapar}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-estapar}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql-data:
