@@ -27,8 +27,11 @@ flowchart LR
     Services --> Repositories["Ports de persistência"]
     Repositories --> MySQL[(MySQL)]
     Services -->|"mesma transação"| Outbox[(Transactional outbox)]
+    Services -->|"mesma transação"| Insights[(Event insights)]
     Publisher["Outbox publisher"] --> Outbox
     Publisher --> Kafka[(Kafka)]
+    Insights --> Business["Dashboard de negócio"]
+    Kafka -.-> Lake["Data lake / warehouse futuro"]
 ```
 
 O repositório está dividido em:
@@ -211,12 +214,19 @@ Exemplo de mensagem:
 
 ```json
 {
-  "eventId": "9e3478a3791cac07f2c178b82cb1b4c8c92c559d1cf2016e3f58e8df55bc9231",
-  "eventType": "ENTRY",
+  "eventId": "96a8bc18e3ae3fc0296f343a00232d1271bcb7a0c64ec25e036a1d5564319a52",
+  "eventType": "EXIT",
   "licensePlate": "ZUL0001",
-  "occurredAt": "2025-01-01T12:00:00Z",
-  "spotId": null,
-  "amount": null
+  "sessionId": 42,
+  "sectorId": "A",
+  "spotId": 1,
+  "occurredAt": "2025-01-01T13:01:00Z",
+  "processedAt": "2025-01-01T13:01:00.150Z",
+  "entryTime": "2025-01-01T12:00:00Z",
+  "durationMinutes": 61,
+  "priceFactor": 0.90,
+  "basePriceSnapshot": 10.00,
+  "amount": 18.00
 }
 ```
 
@@ -242,6 +252,25 @@ O dashboard versionado em `infra/observability/grafana/dashboards` contém:
 - quantidade de brokers, partições, offsets e publicação no Kafka;
 - eventos pendentes e com falha no transactional outbox;
 - taxa de requisições e latência HTTP p95.
+
+### Business insights
+
+Cada evento `ENTRY`, `PARKED` e `EXIT` também gera uma linha imutável em `parking_event_insights`. A gravação da permanência, do controle de idempotência, do insight e do outbox ocorre na mesma transação. Se qualquer parte falhar, nenhuma delas é confirmada isoladamente.
+
+O fato analítico contém:
+
+- identificadores do evento e da sessão;
+- tipo do evento e placa normalizada;
+- setor e vaga quando conhecidos;
+- horário de ocorrência e de processamento;
+- entrada e duração da permanência;
+- fator do preço dinâmico e snapshot do preço-base;
+- valor cobrado;
+- versão do schema do insight.
+
+O Grafana provisiona um segundo dashboard, `Estapar Parking - Business Insights`, conectado ao MySQL. Ele apresenta receita, ticket médio, permanências concluídas, ocupação atual, receita por setor, volume de eventos, duração média e distribuição do preço dinâmico. A listagem operacional mascara parcialmente as placas.
+
+A tabela funciona como uma projeção analítica operacional. Para alto volume, o payload Kafka contém os mesmos campos enriquecidos e pode alimentar um data lake ou warehouse sem consultar novamente o banco transacional. Consultas históricas pesadas devem migrar para essa camada analítica, com política de retenção e pseudonimização de placas.
 
 Os componentes internos de coleta são `mysql-exporter`, `kafka-exporter` e `blackbox-exporter`. Em um ambiente real, os endpoints Actuator e as credenciais do Grafana devem ficar restritos à rede de administração.
 
@@ -297,4 +326,5 @@ As opções de volume, duração, thresholds e resultados estão documentadas em
 - A aplicação falha na inicialização quando o simulador não está disponível; não há retry com backoff nesse bootstrap.
 - O outbox registra a quantidade de tentativas e o último erro, mas ainda não possui limite de tentativas ou dead-letter queue.
 - Este serviço publica os eventos Kafka, mas não implementa consumidores.
-- Métricas, tracing distribuído e autenticação não fazem parte do escopo atual.
+- Tracing distribuído e autenticação não fazem parte do escopo atual.
+- A projeção de insights ainda está no banco transacional; uma evolução de escala deve enviá-la para um lake ou warehouse pelo Kafka ou por CDC.

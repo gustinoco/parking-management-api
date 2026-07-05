@@ -119,8 +119,12 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-estapar}
+      MYSQL_USER: ${MYSQL_USER:-estapar}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-estapar}
     volumes:
       - ./observability/grafana/provisioning/datasources/prometheus.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - ./observability/grafana/provisioning/datasources/mysql.yml:/etc/grafana/provisioning/datasources/mysql.yml:ro
       - ./observability/grafana/provisioning/dashboards/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana

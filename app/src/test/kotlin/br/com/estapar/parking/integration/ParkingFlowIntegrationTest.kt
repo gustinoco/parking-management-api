@@ -116,15 +116,38 @@ class ParkingFlowIntegrationTest {
         val revenue = revenueService.find(RevenueQuery(LocalDate.of(2025, 1, 1), "A"))
         assertThat(revenue.amount).isEqualByComparingTo("18.00")
         assertThat(count("processed_webhook_events")).isEqualTo(3)
+        assertThat(count("parking_event_insights")).isEqualTo(3)
         assertThat(count("outbox_events")).isEqualTo(3)
+
+        val exitInsight = jdbcTemplate.queryForMap(
+            """
+            SELECT sector_id, spot_id, duration_minutes, price_factor,
+                   base_price_snapshot, amount
+            FROM parking_event_insights
+            WHERE event_type = 'EXIT'
+            """.trimIndent(),
+        )
+        assertThat(exitInsight["sector_id"]).isEqualTo("A")
+        assertThat((exitInsight["spot_id"] as Number).toLong()).isEqualTo(1L)
+        assertThat((exitInsight["duration_minutes"] as Number).toLong()).isEqualTo(61L)
+        assertThat(exitInsight["price_factor"] as BigDecimal).isEqualByComparingTo("0.90")
+        assertThat(exitInsight["base_price_snapshot"] as BigDecimal).isEqualByComparingTo("10.00")
+        assertThat(exitInsight["amount"] as BigDecimal).isEqualByComparingTo("18.00")
 
         outboxPublisher.publishPending()
 
         val records = KafkaTestUtils.getRecords(consumer, Duration.ofSeconds(10), 3)
         assertThat(records.count()).isEqualTo(3)
         assertThat(records.map { it.key() }).containsOnly(PLATE)
-        assertThat(records.map { objectMapper.readTree(it.value())["eventType"].asText() })
+        val messages = records.map { objectMapper.readTree(it.value()) }
+        assertThat(messages.map { it["eventType"].asText() })
             .containsExactlyInAnyOrder("ENTRY", "PARKED", "EXIT")
+        val exitMessage = messages.single { it["eventType"].asText() == "EXIT" }
+        assertThat(exitMessage["sectorId"].asText()).isEqualTo("A")
+        assertThat(exitMessage["durationMinutes"].asLong()).isEqualTo(61L)
+        assertThat(exitMessage["priceFactor"].decimalValue()).isEqualByComparingTo("0.90")
+        assertThat(exitMessage["basePriceSnapshot"].decimalValue()).isEqualByComparingTo("10.00")
+        assertThat(exitMessage["amount"].decimalValue()).isEqualByComparingTo("18.00")
         assertThat(
             requireNotNull(
                 jdbcTemplate.queryForObject(
@@ -156,6 +179,7 @@ class ParkingFlowIntegrationTest {
 
         assertThat(count("parking_sessions")).isEqualTo(1)
         assertThat(count("processed_webhook_events")).isEqualTo(1)
+        assertThat(count("parking_event_insights")).isEqualTo(1)
         assertThat(count("outbox_events")).isEqualTo(1)
     }
 
@@ -173,6 +197,7 @@ class ParkingFlowIntegrationTest {
 
     private fun cleanDatabase() {
         jdbcTemplate.execute("DELETE FROM outbox_events")
+        jdbcTemplate.execute("DELETE FROM parking_event_insights")
         jdbcTemplate.execute("DELETE FROM processed_webhook_events")
         jdbcTemplate.execute("DELETE FROM parking_sessions")
         jdbcTemplate.execute("DELETE FROM parking_spots")

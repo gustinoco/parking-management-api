@@ -1,0 +1,132 @@
+{
+  "annotations": { "list": [] },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "mysql", "uid": "estapar-mysql" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "thresholds" }, "decimals": 2, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }, "unit": "currencyBRL" },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value_and_name" },
+      "targets": [{ "editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT COALESCE(SUM(amount), 0) AS value FROM parking_event_insights WHERE event_type = 'EXIT' AND $__timeFilter(occurred_at)", "refId": "A" }],
+      "title": "Receita no período",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "estapar-mysql" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "thresholds" }, "decimals": 2, "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] }, "unit": "currencyBRL" },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "id": 2,
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value_and_name" },
+      "targets": [{ "editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT COALESCE(AVG(amount), 0) AS value FROM parking_event_insights WHERE event_type = 'EXIT' AND $__timeFilter(occurred_at)", "refId": "A" }],
+      "title": "Ticket médio",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "estapar-mysql" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "thresholds" }, "decimals": 0, "thresholds": { "mode": "absolute", "steps": [{ "color": "purple", "value": null }] }, "unit": "short" },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "id": 3,
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value_and_name" },
+      "targets": [{ "editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT COUNT(*) AS value FROM parking_event_insights WHERE event_type = 'EXIT' AND $__timeFilter(occurred_at)", "refId": "A" }],
+      "title": "Permanências concluídas",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "estapar-mysql" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "thresholds" }, "decimals": 1, "max": 100, "min": 0, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 50 }, { "color": "orange", "value": 75 }, { "color": "red", "value": 90 }] }, "unit": "percent" },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "id": 4,
+      "options": { "minVizHeight": 75, "minVizWidth": 75, "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "showThresholdLabels": false, "showThresholdMarkers": true, "sizing": "auto" },
+      "targets": [{ "editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT COALESCE(100.0 * (SELECT COUNT(*) FROM parking_sessions WHERE status IN ('ENTERED', 'PARKED')) / NULLIF((SELECT SUM(max_capacity) FROM sectors), 0), 0) AS value", "refId": "A" }],
+      "title": "Ocupação atual",
+      "type": "gauge"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "estapar-mysql" },
+      "fieldConfig": { "defaults": { "decimals": 2, "unit": "currencyBRL" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "id": 5,
+      "options": { "legend": { "calcs": ["sum"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [{ "editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT $__timeGroupAlias(occurred_at, '5m'), COALESCE(sector_id, 'SEM_SETOR') AS metric, SUM(amount) AS value FROM parking_event_insights WHERE event_type = 'EXIT' AND $__timeFilter(occurred_at) GROUP BY 1, 2 ORDER BY 1", "refId": "A" }],
+      "title": "Receita por setor",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "estapar-mysql" },
+      "fieldConfig": { "defaults": { "decimals": 0, "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "id": 6,
+      "options": { "legend": { "calcs": ["sum"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [{ "editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT $__timeGroupAlias(occurred_at, '5m'), event_type AS metric, COUNT(*) AS value FROM parking_event_insights WHERE $__timeFilter(occurred_at) GROUP BY 1, 2 ORDER BY 1", "refId": "A" }],
+      "title": "Volume de eventos",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "estapar-mysql" },
+      "fieldConfig": { "defaults": { "decimals": 1, "unit": "m" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 13 },
+      "id": 7,
+      "options": { "displayMode": "gradient", "minVizHeight": 10, "minVizWidth": 0, "namePlacement": "auto", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true }, "showUnfilled": true, "sizing": "auto", "valueMode": "color" },
+      "targets": [{ "editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT COALESCE(sector_id, 'SEM_SETOR') AS metric, AVG(duration_minutes) AS value FROM parking_event_insights WHERE event_type = 'EXIT' AND $__timeFilter(occurred_at) GROUP BY sector_id ORDER BY value DESC", "refId": "A" }],
+      "title": "Permanência média por setor",
+      "type": "bargauge"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "estapar-mysql" },
+      "fieldConfig": { "defaults": { "decimals": 0, "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 13 },
+      "id": 8,
+      "options": { "displayLabels": ["name", "percent"], "legend": { "displayMode": "table", "placement": "right", "showLegend": true }, "pieType": "donut", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true }, "tooltip": { "mode": "single", "sort": "none" } },
+      "targets": [{ "editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT CAST(price_factor AS CHAR) AS metric, COUNT(*) AS value FROM parking_event_insights WHERE event_type = 'ENTRY' AND $__timeFilter(occurred_at) GROUP BY price_factor ORDER BY price_factor", "refId": "A" }],
+      "title": "Distribuição do preço dinâmico",
+      "type": "piechart"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "estapar-mysql" },
+      "fieldConfig": { "defaults": { "decimals": 2, "unit": "currencyBRL" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 13 },
+      "id": 9,
+      "options": { "displayLabels": ["name", "percent"], "legend": { "displayMode": "table", "placement": "right", "showLegend": true }, "pieType": "donut", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true }, "tooltip": { "mode": "single", "sort": "none" } },
+      "targets": [{ "editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT COALESCE(sector_id, 'SEM_SETOR') AS metric, SUM(amount) AS value FROM parking_event_insights WHERE event_type = 'EXIT' AND $__timeFilter(occurred_at) GROUP BY sector_id ORDER BY value DESC", "refId": "A" }],
+      "title": "Participação na receita",
+      "type": "piechart"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "estapar-mysql" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 21 },
+      "id": 10,
+      "options": { "cellHeight": "sm", "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false }, "showHeader": true },
+      "targets": [{ "editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT occurred_at AS 'Horário', event_type AS 'Evento', CONCAT(LEFT(license_plate, 3), '***', RIGHT(license_plate, 2)) AS 'Placa', sector_id AS 'Setor', spot_id AS 'Vaga', duration_minutes AS 'Duração (min)', price_factor AS 'Fator', amount AS 'Valor' FROM parking_event_insights WHERE $__timeFilter(occurred_at) ORDER BY occurred_at DESC LIMIT 100", "refId": "A" }],
+      "title": "Eventos recentes",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 41,
+  "tags": ["estapar", "business", "insights"],
+  "templating": { "list": [] },
+  "time": { "from": "now-24h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Estapar Parking - Business Insights",
+  "uid": "estapar-parking-business",
+  "version": 1
+}

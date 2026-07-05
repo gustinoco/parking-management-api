@@ -12,11 +12,13 @@ import br.com.estapar.parking.domain.exception.ParkingSpotOccupiedException
 import br.com.estapar.parking.domain.garage.GarageConfiguration
 import br.com.estapar.parking.domain.garage.ParkingSpot
 import br.com.estapar.parking.domain.garage.Sector
+import br.com.estapar.parking.domain.insight.ParkingEventInsight
 import br.com.estapar.parking.domain.parking.ParkingSession
 import br.com.estapar.parking.domain.parking.ParkingSessionStatus
 import br.com.estapar.parking.repository.GarageRepository
 import br.com.estapar.parking.repository.ParkingSessionRepository
 import br.com.estapar.parking.repository.OutboxRepository
+import br.com.estapar.parking.repository.ParkingEventInsightRepository
 import br.com.estapar.parking.repository.ProcessedWebhookEventRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -30,11 +32,13 @@ class WebhookServiceTest {
     private val garageRepository = FakeGarageRepository(capacity = 4)
     private val parkingSessionRepository = FakeParkingSessionRepository()
     private val processedEventRepository = FakeProcessedWebhookEventRepository()
+    private val insightRepository = FakeParkingEventInsightRepository()
     private val outboxRepository = FakeOutboxRepository()
     private val service = WebhookService(
         garageRepository,
         parkingSessionRepository,
         processedEventRepository,
+        insightRepository,
         outboxRepository,
         Clock.fixed(ENTRY_TIME, ZoneOffset.UTC),
     )
@@ -49,11 +53,16 @@ class WebhookServiceTest {
         assertThat(session.entryTime).isEqualTo(ENTRY_TIME)
         assertThat(session.status).isEqualTo(ParkingSessionStatus.ENTERED)
         assertThat(session.priceFactor).isEqualByComparingTo(BigDecimal("0.90"))
+        val insight = insightRepository.insights.single()
+        assertThat(insight.eventType).isEqualTo(br.com.estapar.parking.domain.event.EventType.ENTRY)
+        assertThat(insight.sessionId).isEqualTo(session.id)
+        assertThat(insight.occurredAt).isEqualTo(ENTRY_TIME)
+        assertThat(insight.amount).isNull()
     }
 
     @Test
     fun `should ignore duplicate entry for active license plate`() {
-        parkingSessionRepository.sessions += activeSession("ZUL0001")
+        parkingSessionRepository.sessions += activeSession("ZUL0001").copy(id = 1)
 
         service.process(EntryEvent("ZUL0001", ENTRY_TIME.plusSeconds(60)))
 
@@ -135,6 +144,12 @@ class WebhookServiceTest {
         assertThat(session.exitTime).isEqualTo(ENTRY_TIME.plusSeconds(31 * 60))
         assertThat(session.amount).isEqualByComparingTo(BigDecimal("9.00"))
         assertThat(parkingSessionRepository.findActiveBySpotIdForUpdate(1)).isNull()
+        val insight = insightRepository.insights.last()
+        assertThat(insight.sectorId).isEqualTo("A")
+        assertThat(insight.spotId).isEqualTo(1L)
+        assertThat(insight.durationMinutes).isEqualTo(31L)
+        assertThat(insight.basePriceSnapshot).isEqualByComparingTo(BigDecimal.TEN)
+        assertThat(insight.amount).isEqualByComparingTo(BigDecimal("9.00"))
     }
 
     @Test
@@ -266,6 +281,16 @@ class WebhookServiceTest {
         override fun markPublished(eventId: String, publishedAt: Instant) = Unit
 
         override fun markFailed(eventId: String, error: String) = Unit
+    }
+
+    private class FakeParkingEventInsightRepository : ParkingEventInsightRepository {
+        val insights = mutableListOf<ParkingEventInsight>()
+
+        override fun save(insight: ParkingEventInsight) {
+            if (insights.none { it.eventId == insight.eventId }) {
+                insights += insight
+            }
+        }
     }
 
     private companion object {

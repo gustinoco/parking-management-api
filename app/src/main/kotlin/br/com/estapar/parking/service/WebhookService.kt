@@ -13,12 +13,14 @@ import br.com.estapar.parking.domain.exception.ParkingSessionNotFoundException
 import br.com.estapar.parking.domain.exception.ParkingSectorNotFoundException
 import br.com.estapar.parking.domain.exception.ParkingSpotNotFoundException
 import br.com.estapar.parking.domain.exception.ParkingSpotOccupiedException
+import br.com.estapar.parking.domain.insight.ParkingEventInsight
 import br.com.estapar.parking.domain.parking.ParkingSession
 import br.com.estapar.parking.domain.parking.ParkingSessionStatus
 import br.com.estapar.parking.domain.pricing.DynamicPricingPolicy
 import br.com.estapar.parking.domain.pricing.ParkingFeePolicy
 import br.com.estapar.parking.repository.GarageRepository
 import br.com.estapar.parking.repository.ParkingSessionRepository
+import br.com.estapar.parking.repository.ParkingEventInsightRepository
 import br.com.estapar.parking.repository.OutboxRepository
 import br.com.estapar.parking.repository.ProcessedWebhookEventRepository
 import org.springframework.stereotype.Service
@@ -31,6 +33,7 @@ class WebhookService(
     private val garageRepository: GarageRepository,
     private val parkingSessionRepository: ParkingSessionRepository,
     private val processedEventRepository: ProcessedWebhookEventRepository,
+    private val insightRepository: ParkingEventInsightRepository,
     private val outboxRepository: OutboxRepository,
     private val clock: Clock,
 ) {
@@ -45,19 +48,25 @@ class WebhookService(
             is ExitEvent -> processExit(event)
         }
 
+        val processedAt = clock.instant()
+        val sectorId = session.spotId
+            ?.let(garageRepository::findSectorBySpotId)
+            ?.id
+        val insight = ParkingEventInsight.from(
+            eventId = eventId,
+            event = event,
+            session = session,
+            sectorId = sectorId,
+            processedAt = processedAt,
+        )
+
         processedEventRepository.save(
             eventId = eventId,
             eventType = event.type,
             licensePlate = normalizeLicensePlate(event.licensePlate),
         )
-        outboxRepository.save(
-            ParkingEventMessage.from(
-                eventId = eventId,
-                event = event,
-                session = session,
-                processedAt = clock.instant(),
-            ),
-        )
+        insightRepository.save(insight)
+        outboxRepository.save(ParkingEventMessage.from(insight))
     }
 
     private fun processEntry(event: EntryEvent): ParkingSession {

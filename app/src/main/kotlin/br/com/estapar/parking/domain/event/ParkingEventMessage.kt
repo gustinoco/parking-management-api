@@ -1,6 +1,6 @@
 package br.com.estapar.parking.domain.event
 
-import br.com.estapar.parking.domain.parking.ParkingSession
+import br.com.estapar.parking.domain.insight.ParkingEventInsight
 import java.math.BigDecimal
 import java.time.Instant
 
@@ -9,27 +9,32 @@ data class ParkingEventMessage(
     val eventId: String,
     val eventType: EventType,
     val licensePlate: String,
-    val occurredAt: Instant,
+    val sessionId: Long,
+    val sectorId: String?,
     val spotId: Long?,
+    val occurredAt: Instant,
+    val processedAt: Instant,
+    val entryTime: Instant,
+    val durationMinutes: Long?,
+    val priceFactor: BigDecimal,
+    val basePriceSnapshot: BigDecimal?,
     val amount: BigDecimal?,
 ) {
     companion object {
-        fun from(
-            eventId: String,
-            event: GarageEvent,
-            session: ParkingSession,
-            processedAt: Instant,
-        ) = ParkingEventMessage(
-            eventId = eventId,
-            eventType = event.type,
-            licensePlate = session.licensePlate,
-            occurredAt = when (event) {
-                is EntryEvent -> event.entryTime
-                is ParkedEvent -> processedAt
-                is ExitEvent -> event.exitTime
-            },
-            spotId = session.spotId,
-            amount = session.amount,
+        fun from(insight: ParkingEventInsight) = ParkingEventMessage(
+            eventId = insight.eventId,
+            eventType = insight.eventType,
+            licensePlate = insight.licensePlate,
+            sessionId = insight.sessionId,
+            sectorId = insight.sectorId,
+            spotId = insight.spotId,
+            occurredAt = insight.occurredAt,
+            processedAt = insight.processedAt,
+            entryTime = insight.entryTime,
+            durationMinutes = insight.durationMinutes,
+            priceFactor = insight.priceFactor,
+            basePriceSnapshot = insight.basePriceSnapshot,
+            amount = insight.amount,
         )
     }
 }
