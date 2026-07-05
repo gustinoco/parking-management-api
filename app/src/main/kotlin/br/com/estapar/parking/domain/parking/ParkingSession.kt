@@ -12,9 +12,10 @@ data class ParkingSession(
     val spotId: Long?,
     val status: ParkingSessionStatus,
     val priceFactor: BigDecimal,
+    val basePriceSnapshot: BigDecimal?,
     val amount: BigDecimal?,
 ) {
-    fun parkedAt(spotId: Long): ParkingSession {
+    fun parkedAt(spotId: Long, basePrice: BigDecimal): ParkingSession {
         check(status == ParkingSessionStatus.ENTERED) {
             "Only an entered parking session can be parked"
         }
@@ -22,6 +23,7 @@ data class ParkingSession(
         return copy(
             spotId = spotId,
             status = ParkingSessionStatus.PARKED,
+            basePriceSnapshot = basePrice,
         )
     }
 
@@ -53,6 +55,7 @@ data class ParkingSession(
             spotId = null,
             status = ParkingSessionStatus.ENTERED,
             priceFactor = priceFactor,
+            basePriceSnapshot = null,
             amount = null,
         )
     }

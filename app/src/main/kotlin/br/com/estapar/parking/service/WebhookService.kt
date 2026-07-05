@@ -4,6 +4,7 @@ import br.com.estapar.parking.domain.event.EntryEvent
 import br.com.estapar.parking.domain.event.ExitEvent
 import br.com.estapar.parking.domain.event.GarageEvent
 import br.com.estapar.parking.domain.event.ParkedEvent
+import br.com.estapar.parking.domain.event.WebhookEventFingerprint
 import br.com.estapar.parking.domain.exception.GarageFullException
 import br.com.estapar.parking.domain.exception.GarageNotConfiguredException
 import br.com.estapar.parking.domain.exception.InvalidParkingTransitionException
@@ -17,6 +18,7 @@ import br.com.estapar.parking.domain.pricing.DynamicPricingPolicy
 import br.com.estapar.parking.domain.pricing.ParkingFeePolicy
 import br.com.estapar.parking.repository.GarageRepository
 import br.com.estapar.parking.repository.ParkingSessionRepository
+import br.com.estapar.parking.repository.ProcessedWebhookEventRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.Locale
@@ -25,14 +27,24 @@ import java.util.Locale
 class WebhookService(
     private val garageRepository: GarageRepository,
     private val parkingSessionRepository: ParkingSessionRepository,
+    private val processedEventRepository: ProcessedWebhookEventRepository,
 ) {
     @Transactional
     fun process(event: GarageEvent) {
+        val eventId = WebhookEventFingerprint.from(event)
+        if (processedEventRepository.exists(eventId)) return
+
         when (event) {
             is EntryEvent -> processEntry(event)
             is ParkedEvent -> processParked(event)
             is ExitEvent -> processExit(event)
         }
+
+        processedEventRepository.save(
+            eventId = eventId,
+            eventType = event.type,
+            licensePlate = normalizeLicensePlate(event.licensePlate),
+        )
     }
 
     private fun processEntry(event: EntryEvent) {
@@ -76,7 +88,10 @@ class WebhookService(
             throw ParkingSpotOccupiedException(spot.id)
         }
 
-        parkingSessionRepository.save(session.parkedAt(spot.id))
+        val sector = garageRepository.findSectorBySpotId(spot.id)
+            ?: throw ParkingSectorNotFoundException(spot.id)
+
+        parkingSessionRepository.save(session.parkedAt(spot.id, sector.basePrice))
     }
 
     private fun processExit(event: ExitEvent) {
@@ -97,12 +112,13 @@ class WebhookService(
             )
         }
 
-        val sector = garageRepository.findSectorBySpotId(session.spotId)
-            ?: throw ParkingSectorNotFoundException(session.spotId)
+        val basePrice = requireNotNull(session.basePriceSnapshot) {
+            "Base price snapshot is missing for parking session ${session.id}"
+        }
         val amount = ParkingFeePolicy.calculate(
             entryTime = session.entryTime,
             exitTime = event.exitTime,
-            basePrice = sector.basePrice,
+            basePrice = basePrice,
             priceFactor = session.priceFactor,
         )
 

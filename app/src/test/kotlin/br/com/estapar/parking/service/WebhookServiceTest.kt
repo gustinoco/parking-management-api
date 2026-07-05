@@ -14,6 +14,7 @@ import br.com.estapar.parking.domain.parking.ParkingSession
 import br.com.estapar.parking.domain.parking.ParkingSessionStatus
 import br.com.estapar.parking.repository.GarageRepository
 import br.com.estapar.parking.repository.ParkingSessionRepository
+import br.com.estapar.parking.repository.ProcessedWebhookEventRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -23,7 +24,12 @@ import java.time.Instant
 class WebhookServiceTest {
     private val garageRepository = FakeGarageRepository(capacity = 4)
     private val parkingSessionRepository = FakeParkingSessionRepository()
-    private val service = WebhookService(garageRepository, parkingSessionRepository)
+    private val processedEventRepository = FakeProcessedWebhookEventRepository()
+    private val service = WebhookService(
+        garageRepository,
+        parkingSessionRepository,
+        processedEventRepository,
+    )
 
     @Test
     fun `should create entered session with dynamic price snapshot`() {
@@ -66,6 +72,8 @@ class WebhookServiceTest {
         assertThat(parkingSessionRepository.sessions).hasSize(1)
         assertThat(parkingSessionRepository.sessions.first().status).isEqualTo(ParkingSessionStatus.PARKED)
         assertThat(parkingSessionRepository.sessions.first().spotId).isEqualTo(1L)
+        assertThat(parkingSessionRepository.sessions.first().basePriceSnapshot)
+            .isEqualByComparingTo(BigDecimal.TEN)
     }
 
     @Test
@@ -143,6 +151,19 @@ class WebhookServiceTest {
         }.isInstanceOf(InvalidParkingTransitionException::class.java)
     }
 
+    @Test
+    fun `should ignore old entry retried after completed session`() {
+        val entryEvent = EntryEvent("ZUL0001", ENTRY_TIME)
+        service.process(entryEvent)
+        service.process(ParkedEvent("ZUL0001", SPOT_LATITUDE, SPOT_LONGITUDE))
+        service.process(ExitEvent("ZUL0001", ENTRY_TIME.plusSeconds(31 * 60)))
+
+        service.process(entryEvent)
+
+        assertThat(parkingSessionRepository.sessions).hasSize(1)
+        assertThat(parkingSessionRepository.sessions.single().status).isEqualTo(ParkingSessionStatus.EXITED)
+    }
+
     private fun activeSession(licensePlate: String) = ParkingSession.entered(
         licensePlate = licensePlate,
         entryTime = ENTRY_TIME,
@@ -208,6 +229,20 @@ class WebhookServiceTest {
 
         override fun findLatestByLicensePlate(licensePlate: String): ParkingSession? = sessions
             .lastOrNull { it.licensePlate == licensePlate }
+    }
+
+    private class FakeProcessedWebhookEventRepository : ProcessedWebhookEventRepository {
+        private val eventIds = mutableSetOf<String>()
+
+        override fun exists(eventId: String): Boolean = eventId in eventIds
+
+        override fun save(
+            eventId: String,
+            eventType: br.com.estapar.parking.domain.event.EventType,
+            licensePlate: String,
+        ) {
+            eventIds += eventId
+        }
     }
 
     private companion object {

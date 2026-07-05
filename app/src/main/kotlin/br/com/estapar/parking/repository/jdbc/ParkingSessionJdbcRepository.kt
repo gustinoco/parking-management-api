@@ -12,7 +12,8 @@ interface ParkingSessionJdbcRepository : CrudRepository<ParkingSessionEntity, Lo
 
     @Query(
         """
-        SELECT id, license_plate, entry_time, exit_time, spot_id, status, price_factor, amount
+        SELECT id, license_plate, entry_time, exit_time, spot_id, status,
+               price_factor, base_price_snapshot, amount
         FROM parking_sessions
         WHERE active_license_plate = :licensePlate
         FOR UPDATE
@@ -24,7 +25,8 @@ interface ParkingSessionJdbcRepository : CrudRepository<ParkingSessionEntity, Lo
 
     @Query(
         """
-        SELECT id, license_plate, entry_time, exit_time, spot_id, status, price_factor, amount
+        SELECT id, license_plate, entry_time, exit_time, spot_id, status,
+               price_factor, base_price_snapshot, amount
         FROM parking_sessions
         WHERE active_spot_id = :spotId
         FOR UPDATE
@@ -36,7 +38,8 @@ interface ParkingSessionJdbcRepository : CrudRepository<ParkingSessionEntity, Lo
 
     @Query(
         """
-        SELECT id, license_plate, entry_time, exit_time, spot_id, status, price_factor, amount
+        SELECT id, license_plate, entry_time, exit_time, spot_id, status,
+               price_factor, base_price_snapshot, amount
         FROM parking_sessions
         WHERE license_plate = :licensePlate
         ORDER BY id DESC

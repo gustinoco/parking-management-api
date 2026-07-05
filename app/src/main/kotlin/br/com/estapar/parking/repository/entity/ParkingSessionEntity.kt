@@ -24,6 +24,8 @@ data class ParkingSessionEntity(
     val status: ParkingSessionStatus,
     @Column("price_factor")
     val priceFactor: BigDecimal,
+    @Column("base_price_snapshot")
+    val basePriceSnapshot: BigDecimal?,
     val amount: BigDecimal?,
 ) {
     fun toDomain() = ParkingSession(
@@ -34,6 +36,7 @@ data class ParkingSessionEntity(
         spotId = spotId,
         status = status,
         priceFactor = priceFactor,
+        basePriceSnapshot = basePriceSnapshot,
         amount = amount,
     )
 
@@ -46,6 +49,7 @@ data class ParkingSessionEntity(
             spotId = session.spotId,
             status = session.status,
             priceFactor = session.priceFactor,
+            basePriceSnapshot = session.basePriceSnapshot,
             amount = session.amount,
         )
     }

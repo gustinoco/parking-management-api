@@ -21,9 +21,13 @@ data class WebhookRequest(
     val lat: Double?,
     val lng: Double?,
 ) {
-    fun toDomain(): GarageEvent = when (eventType) {
-        EventType.ENTRY -> EntryEvent(licensePlate, requireNotNull(entryTime))
-        EventType.PARKED -> ParkedEvent(licensePlate, requireNotNull(lat), requireNotNull(lng))
-        EventType.EXIT -> ExitEvent(licensePlate, requireNotNull(exitTime))
+    fun toDomain(): GarageEvent {
+        if (eventType == EventType.ENTRY) {
+            return EntryEvent(licensePlate, requireNotNull(entryTime))
+        }
+        if (eventType == EventType.PARKED) {
+            return ParkedEvent(licensePlate, requireNotNull(lat), requireNotNull(lng))
+        }
+        return ExitEvent(licensePlate, requireNotNull(exitTime))
     }
 }
