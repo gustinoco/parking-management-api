@@ -13,4 +13,21 @@ data class ParkingSession(
     val status: ParkingSessionStatus,
     val priceFactor: BigDecimal,
     val amount: BigDecimal?,
-)
+) {
+    companion object {
+        fun entered(
+            licensePlate: String,
+            entryTime: Instant,
+            priceFactor: BigDecimal,
+        ) = ParkingSession(
+            id = null,
+            licensePlate = licensePlate,
+            entryTime = entryTime,
+            exitTime = null,
+            spotId = null,
+            status = ParkingSessionStatus.ENTERED,
+            priceFactor = priceFactor,
+            amount = null,
+        )
+    }
+}
