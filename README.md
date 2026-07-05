@@ -212,6 +212,15 @@ A consistência concorrente combina:
 
 O teste de integração dispara o mesmo evento simultaneamente por duas threads e comprova a criação de apenas uma sessão, um fingerprint e um evento no outbox.
 
+## Resiliência das integrações
+
+As duas fronteiras externas possuem circuit breakers independentes com Resilience4j:
+
+- `garageSimulator`: três tentativas com espera exponencial; após o limiar de falhas, o circuito abre por 10 segundos antes de permitir uma chamada de teste em half-open;
+- `kafkaPublisher`: monitora falhas e chamadas acima de 2 segundos; quando aberto, falha imediatamente por 30 segundos.
+
+Não existe fallback que descarte ou invente dados. Se o Kafka estiver indisponível, o erro retorna ao `OutboxPublisher`, que registra a tentativa e mantém o evento pendente no MySQL. O dashboard técnico apresenta o estado de ambos os circuitos e a taxa de chamadas protegidas.
+
 ## Kafka e transactional outbox
 
 O estado da permanência, o fingerprint e o evento do outbox são persistidos na mesma transação MySQL. Um processo agendado bloqueia lotes pendentes com `FOR UPDATE SKIP LOCKED`, publica no tópico e marca cada registro como concluído.
@@ -336,7 +345,7 @@ As opções de volume, duração, thresholds e resultados estão documentadas em
 
 ## Limitações conhecidas
 
-- A aplicação falha na inicialização quando o simulador não está disponível; não há retry com backoff nesse bootstrap.
+- A aplicação exige a configuração inicial do simulador; após três tentativas com backoff, o startup falha caso a integração continue indisponível.
 - O outbox registra a quantidade de tentativas e o último erro, mas ainda não possui limite de tentativas ou dead-letter queue.
 - Este serviço publica os eventos Kafka, mas não implementa consumidores.
 - Tracing distribuído e autenticação não fazem parte do escopo atual.

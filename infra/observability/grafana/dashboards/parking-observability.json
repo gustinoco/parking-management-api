@@ -139,6 +139,35 @@
       "targets": [{ "expr": "sum(rate(kafka_producer_record_send_total{application=\"estapar-parking\"}[5m]))", "legendFormat": "Eventos/s", "refId": "A" }],
       "title": "Publicação Kafka pela aplicação",
       "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{ "options": { "0": { "color": "red", "text": "OPEN" }, "1": { "color": "green", "text": "CLOSED" } }, "type": "value" }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 29 },
+      "id": 11,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value_and_name" },
+      "targets": [
+        { "expr": "resilience4j_circuitbreaker_state{name=\"garageSimulator\",state=\"closed\"}", "legendFormat": "Simulador", "refId": "A" },
+        { "expr": "resilience4j_circuitbreaker_state{name=\"kafkaPublisher\",state=\"closed\"}", "legendFormat": "Kafka publisher", "refId": "B" }
+      ],
+      "title": "Circuit breakers",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 29 },
+      "id": 12,
+      "options": { "legend": { "calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [{ "expr": "sum by (name, kind) (rate(resilience4j_circuitbreaker_calls_seconds_count[5m]))", "legendFormat": "{{name}} · {{kind}}", "refId": "A" }],
+      "title": "Chamadas protegidas",
+      "type": "timeseries"
     }
   ],
   "refresh": "15s",
