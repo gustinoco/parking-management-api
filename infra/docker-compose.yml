@@ -10,6 +10,7 @@ services:
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-estapar}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-estapar}
       GARAGE_SIMULATOR_BASE_URL: ${GARAGE_SIMULATOR_BASE_URL:-http://host.docker.internal:3000}
+      GARAGE_TIME_ZONE: ${GARAGE_TIME_ZONE:-America/Campo_Grande}
     ports:
       - "${APP_PORT:-3003}:3003"
     depends_on:
