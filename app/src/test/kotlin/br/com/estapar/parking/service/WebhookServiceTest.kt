@@ -1,6 +1,7 @@
 package br.com.estapar.parking.service
 
 import br.com.estapar.parking.domain.event.EntryEvent
+import br.com.estapar.parking.domain.event.ExitEvent
 import br.com.estapar.parking.domain.event.ParkedEvent
 import br.com.estapar.parking.domain.exception.GarageFullException
 import br.com.estapar.parking.domain.exception.InvalidParkingTransitionException
@@ -106,6 +107,42 @@ class WebhookServiceTest {
         }.isInstanceOf(InvalidParkingTransitionException::class.java)
     }
 
+    @Test
+    fun `should exit parked vehicle and release spot`() {
+        service.process(EntryEvent("ZUL0001", ENTRY_TIME))
+        service.process(ParkedEvent("ZUL0001", SPOT_LATITUDE, SPOT_LONGITUDE))
+
+        service.process(ExitEvent("ZUL0001", ENTRY_TIME.plusSeconds(31 * 60)))
+
+        val session = parkingSessionRepository.sessions.single()
+        assertThat(session.status).isEqualTo(ParkingSessionStatus.EXITED)
+        assertThat(session.exitTime).isEqualTo(ENTRY_TIME.plusSeconds(31 * 60))
+        assertThat(session.amount).isEqualByComparingTo(BigDecimal("9.00"))
+        assertThat(parkingSessionRepository.findActiveBySpotIdForUpdate(1)).isNull()
+    }
+
+    @Test
+    fun `should ignore duplicate exit with same timestamp`() {
+        val exitTime = ENTRY_TIME.plusSeconds(31 * 60)
+        service.process(EntryEvent("ZUL0001", ENTRY_TIME))
+        service.process(ParkedEvent("ZUL0001", SPOT_LATITUDE, SPOT_LONGITUDE))
+        service.process(ExitEvent("ZUL0001", exitTime))
+
+        service.process(ExitEvent("ZUL0001", exitTime))
+
+        assertThat(parkingSessionRepository.sessions).hasSize(1)
+        assertThat(parkingSessionRepository.sessions.single().status).isEqualTo(ParkingSessionStatus.EXITED)
+    }
+
+    @Test
+    fun `should reject exit before parked event`() {
+        service.process(EntryEvent("ZUL0001", ENTRY_TIME))
+
+        assertThatThrownBy {
+            service.process(ExitEvent("ZUL0001", ENTRY_TIME.plusSeconds(60)))
+        }.isInstanceOf(InvalidParkingTransitionException::class.java)
+    }
+
     private fun activeSession(licensePlate: String) = ParkingSession.entered(
         licensePlate = licensePlate,
         entryTime = ENTRY_TIME,
@@ -131,6 +168,10 @@ class WebhookServiceTest {
         ): ParkingSpot? = spots.firstOrNull {
             it.latitude == latitude && it.longitude == longitude
         }
+
+        override fun findSectorBySpotId(spotId: Long): Sector? = spots
+            .firstOrNull { it.id == spotId }
+            ?.let { spot -> sectors.firstOrNull { it.id == spot.sectorId } }
     }
 
     private class FakeParkingSessionRepository : ParkingSessionRepository {
@@ -164,6 +205,9 @@ class WebhookServiceTest {
             .firstOrNull {
                 it.spotId == spotId && it.status == ParkingSessionStatus.PARKED
             }
+
+        override fun findLatestByLicensePlate(licensePlate: String): ParkingSession? = sessions
+            .lastOrNull { it.licensePlate == licensePlate }
     }
 
     private companion object {

@@ -8,11 +8,13 @@ import br.com.estapar.parking.domain.exception.GarageFullException
 import br.com.estapar.parking.domain.exception.GarageNotConfiguredException
 import br.com.estapar.parking.domain.exception.InvalidParkingTransitionException
 import br.com.estapar.parking.domain.exception.ParkingSessionNotFoundException
+import br.com.estapar.parking.domain.exception.ParkingSectorNotFoundException
 import br.com.estapar.parking.domain.exception.ParkingSpotNotFoundException
 import br.com.estapar.parking.domain.exception.ParkingSpotOccupiedException
 import br.com.estapar.parking.domain.parking.ParkingSession
 import br.com.estapar.parking.domain.parking.ParkingSessionStatus
 import br.com.estapar.parking.domain.pricing.DynamicPricingPolicy
+import br.com.estapar.parking.domain.pricing.ParkingFeePolicy
 import br.com.estapar.parking.repository.GarageRepository
 import br.com.estapar.parking.repository.ParkingSessionRepository
 import org.springframework.stereotype.Service
@@ -29,7 +31,7 @@ class WebhookService(
         when (event) {
             is EntryEvent -> processEntry(event)
             is ParkedEvent -> processParked(event)
-            is ExitEvent -> Unit
+            is ExitEvent -> processExit(event)
         }
     }
 
@@ -75,6 +77,36 @@ class WebhookService(
         }
 
         parkingSessionRepository.save(session.parkedAt(spot.id))
+    }
+
+    private fun processExit(event: ExitEvent) {
+        val licensePlate = normalizeLicensePlate(event.licensePlate)
+        val session = parkingSessionRepository.findActiveByLicensePlateForUpdate(licensePlate)
+
+        if (session == null) {
+            val latestSession = parkingSessionRepository.findLatestByLicensePlate(licensePlate)
+            if (latestSession?.status == ParkingSessionStatus.EXITED && latestSession.exitTime == event.exitTime) {
+                return
+            }
+            throw ParkingSessionNotFoundException(licensePlate)
+        }
+
+        if (session.status != ParkingSessionStatus.PARKED || session.spotId == null) {
+            throw InvalidParkingTransitionException(
+                "Vehicle $licensePlate cannot exit before being parked",
+            )
+        }
+
+        val sector = garageRepository.findSectorBySpotId(session.spotId)
+            ?: throw ParkingSectorNotFoundException(session.spotId)
+        val amount = ParkingFeePolicy.calculate(
+            entryTime = session.entryTime,
+            exitTime = event.exitTime,
+            basePrice = sector.basePrice,
+            priceFactor = session.priceFactor,
+        )
+
+        parkingSessionRepository.save(session.exitedAt(event.exitTime, amount))
     }
 
     private fun normalizeLicensePlate(licensePlate: String): String {

@@ -33,4 +33,17 @@ interface ParkingSessionJdbcRepository : CrudRepository<ParkingSessionEntity, Lo
     fun findActiveBySpotIdForUpdate(
         @Param("spotId") spotId: Long,
     ): ParkingSessionEntity?
+
+    @Query(
+        """
+        SELECT id, license_plate, entry_time, exit_time, spot_id, status, price_factor, amount
+        FROM parking_sessions
+        WHERE license_plate = :licensePlate
+        ORDER BY id DESC
+        LIMIT 1
+        """,
+    )
+    fun findLatestByLicensePlate(
+        @Param("licensePlate") licensePlate: String,
+    ): ParkingSessionEntity?
 }

@@ -23,4 +23,8 @@ class ParkingSessionJdbcAdapter(
     override fun findActiveBySpotIdForUpdate(spotId: Long): ParkingSession? = repository
         .findActiveBySpotIdForUpdate(spotId)
         ?.toDomain()
+
+    override fun findLatestByLicensePlate(licensePlate: String): ParkingSession? = repository
+        .findLatestByLicensePlate(licensePlate)
+        ?.toDomain()
 }

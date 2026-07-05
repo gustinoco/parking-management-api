@@ -12,4 +12,6 @@ interface GarageRepository {
     fun lockSectors(): List<Sector>
 
     fun findSpotByCoordinatesForUpdate(latitude: Double, longitude: Double): ParkingSpot?
+
+    fun findSectorBySpotId(spotId: Long): Sector?
 }

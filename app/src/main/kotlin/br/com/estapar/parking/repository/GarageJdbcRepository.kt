@@ -45,6 +45,8 @@ class GarageJdbcRepository(
         longitude: Double,
     ) = parkingSpotRepository.findByCoordinatesForUpdate(latitude, longitude)?.toDomain()
 
+    override fun findSectorBySpotId(spotId: Long) = sectorRepository.findBySpotId(spotId)?.toDomain()
+
     private fun upsertSectors(configuration: GarageConfiguration) {
         if (configuration.sectors.isEmpty()) return
 

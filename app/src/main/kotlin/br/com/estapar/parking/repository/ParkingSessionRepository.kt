@@ -10,4 +10,6 @@ interface ParkingSessionRepository {
     fun findActiveByLicensePlateForUpdate(licensePlate: String): ParkingSession?
 
     fun findActiveBySpotIdForUpdate(spotId: Long): ParkingSession?
+
+    fun findLatestByLicensePlate(licensePlate: String): ParkingSession?
 }

@@ -25,6 +25,21 @@ data class ParkingSession(
         )
     }
 
+    fun exitedAt(exitTime: Instant, amount: BigDecimal): ParkingSession {
+        check(status == ParkingSessionStatus.PARKED) {
+            "Only a parked session can be exited"
+        }
+        require(!exitTime.isBefore(entryTime)) {
+            "Exit time must not be before entry time"
+        }
+
+        return copy(
+            exitTime = exitTime,
+            status = ParkingSessionStatus.EXITED,
+            amount = amount,
+        )
+    }
+
     companion object {
         fun entered(
             licensePlate: String,

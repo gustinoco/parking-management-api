@@ -1,6 +1,7 @@
 package br.com.estapar.parking.domain
 
 import br.com.estapar.parking.domain.event.EntryEvent
+import br.com.estapar.parking.domain.event.ExitEvent
 import br.com.estapar.parking.domain.event.ParkedEvent
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
@@ -44,6 +45,23 @@ class WebhookRequestTest {
 
         assertThat(request.toDomain()).isEqualTo(
             ParkedEvent("ZUL0001", -23.561684, -46.655981),
+        )
+    }
+
+    @Test
+    fun `should deserialize exit event`() {
+        val request = objectMapper.readValue<WebhookRequest>(
+            """
+            {
+              "license_plate": "ZUL0001",
+              "exit_time": "2025-01-01T13:00:00.000Z",
+              "event_type": "EXIT"
+            }
+            """.trimIndent(),
+        )
+
+        assertThat(request.toDomain()).isEqualTo(
+            ExitEvent("ZUL0001", Instant.parse("2025-01-01T13:00:00Z")),
         )
     }
 }
