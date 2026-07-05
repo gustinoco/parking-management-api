@@ -1,0 +1,193 @@
+:root {
+    --app-navy: #10233f;
+    --app-blue: #185adb;
+    --app-sky: #eaf1ff;
+    --app-bg: #f4f6f9;
+    --app-border: #e3e8ef;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--app-bg);
+    color: #1d2939;
+}
+
+.app-navbar {
+    background: linear-gradient(105deg, #0b1b31, var(--app-navy));
+    box-shadow: 0 8px 30px rgba(16, 35, 63, .16);
+}
+
+.brand-mark {
+    display: inline-grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: .65rem;
+    background: #fff;
+    color: var(--app-blue);
+    font-weight: 800;
+}
+
+.status-dot {
+    width: .65rem;
+    height: .65rem;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.status-loading { background: #fbbf24; }
+.status-up { background: #34d399; box-shadow: 0 0 0 .25rem rgba(52, 211, 153, .15); }
+.status-down { background: #fb7185; box-shadow: 0 0 0 .25rem rgba(251, 113, 133, .15); }
+
+.hero-card {
+    padding: 2rem;
+    border: 1px solid #d9e3f4;
+    border-radius: 1.25rem;
+    background:
+        radial-gradient(circle at 90% 15%, rgba(24, 90, 219, .13), transparent 32%),
+        #fff;
+    box-shadow: 0 14px 40px rgba(16, 35, 63, .06);
+}
+
+.eyebrow {
+    color: var(--app-blue);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+
+.garage-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .75rem;
+}
+
+.garage-summary > div {
+    padding: 1rem .5rem;
+    border: 1px solid var(--app-border);
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, .8);
+    text-align: center;
+}
+
+.garage-summary strong {
+    display: block;
+    color: var(--app-navy);
+    font-size: 1.6rem;
+}
+
+.summary-label {
+    color: #667085;
+    font-size: .72rem;
+    text-transform: uppercase;
+}
+
+.app-card {
+    border: 1px solid var(--app-border);
+    border-radius: 1.15rem;
+    box-shadow: 0 10px 32px rgba(16, 35, 63, .05);
+}
+
+.flow-steps {
+    display: flex;
+    align-items: flex-start;
+}
+
+.flow-step {
+    display: flex;
+    min-width: 5rem;
+    flex-direction: column;
+    align-items: center;
+    gap: .4rem;
+    color: #98a2b3;
+}
+
+.flow-step span {
+    display: grid;
+    width: 2.3rem;
+    height: 2.3rem;
+    place-items: center;
+    border: 2px solid #d0d5dd;
+    border-radius: 50%;
+    background: #fff;
+    font-weight: 700;
+}
+
+.flow-step.active,
+.flow-step.done { color: var(--app-blue); }
+.flow-step.active span { border-color: var(--app-blue); box-shadow: 0 0 0 .3rem var(--app-sky); }
+.flow-step.done span { border-color: var(--app-blue); background: var(--app-blue); color: #fff; }
+
+.flow-line {
+    height: 2px;
+    margin-top: 1.15rem;
+    flex: 1;
+    background: #e4e7ec;
+}
+
+.revenue-result {
+    padding: 1rem;
+    border-radius: .85rem;
+    background: #ecfdf3;
+    color: #067647;
+}
+
+.revenue-result span { display: block; font-size: .78rem; }
+.revenue-result strong { font-size: 1.65rem; }
+
+.observability-links {
+    display: grid;
+    gap: .65rem;
+}
+
+.observability-links a {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: .7rem;
+    border-radius: .8rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background .15s ease, transform .15s ease;
+}
+
+.observability-links a:hover { background: #f6f8fb; transform: translateX(3px); }
+.observability-links small { display: block; color: #667085; }
+
+.link-icon {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: .7rem;
+    font-weight: 800;
+}
+
+.health-icon { background: #ecfdf3; color: #067647; }
+.business-icon { background: #fff4e5; color: #b54708; }
+.tech-icon { background: var(--app-sky); color: var(--app-blue); }
+.prometheus-icon { background: #fff0ed; color: #d92d20; }
+
+.event-badge {
+    display: inline-block;
+    min-width: 5rem;
+    padding: .3rem .55rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.event-entry { background: #eaf1ff; color: #175cd3; }
+.event-parked { background: #fff4e5; color: #b54708; }
+.event-exit { background: #ecfdf3; color: #067647; }
+
+@media (max-width: 575.98px) {
+    .hero-card { padding: 1.4rem; }
+    .garage-summary { grid-template-columns: 1fr; }
+    .garage-summary > div { display: flex; align-items: center; justify-content: space-between; }
+    .garage-summary strong { font-size: 1.25rem; }
+    .flow-step { min-width: 4rem; }
+}

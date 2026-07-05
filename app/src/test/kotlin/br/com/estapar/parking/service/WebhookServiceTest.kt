@@ -291,6 +291,8 @@ class WebhookServiceTest {
                 insights += insight
             }
         }
+
+        override fun findRecent(limit: Int): List<ParkingEventInsight> = insights.takeLast(limit).reversed()
     }
 
     private companion object {

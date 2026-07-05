@@ -63,6 +63,19 @@ docker compose --env-file infra/.env -f infra/docker-compose.yml up --build
 
 A API ficará disponível em `http://localhost:3003`. O container acessa o simulador pelo endereço `host.docker.internal:3000`.
 
+## Interface demonstrativa
+
+Acesse `http://localhost:3003` no navegador. O próprio Spring Boot serve uma interface Bootstrap, sem Node ou build separado, que permite:
+
+- executar visualmente `ENTRY → PARKED → EXIT` usando as vagas reais da configuração;
+- consultar o faturamento por data e setor;
+- acompanhar os eventos recentes com placas mascaradas;
+- verificar a readiness da aplicação;
+- abrir os dashboards técnico e de negócio do Grafana;
+- acessar o Prometheus.
+
+O Grafana local permite acesso anônimo somente para leitura, facilitando a apresentação dos dashboards. A conta administrativa continua configurável pelas variáveis de ambiente.
+
 Para encerrar e preservar os dados do MySQL:
 
 ```bash

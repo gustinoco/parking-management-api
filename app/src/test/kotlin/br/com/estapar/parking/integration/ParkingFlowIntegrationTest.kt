@@ -8,6 +8,7 @@ import br.com.estapar.parking.domain.garage.ParkingSpot
 import br.com.estapar.parking.domain.garage.Sector
 import br.com.estapar.parking.domain.revenue.RevenueQuery
 import br.com.estapar.parking.repository.GarageRepository
+import br.com.estapar.parking.repository.ParkingEventInsightRepository
 import br.com.estapar.parking.service.GarageInitializationService
 import br.com.estapar.parking.service.OutboxPublisher
 import br.com.estapar.parking.service.RevenueService
@@ -64,6 +65,9 @@ class ParkingFlowIntegrationTest {
 
     @Autowired
     private lateinit var outboxPublisher: OutboxPublisher
+
+    @Autowired
+    private lateinit var insightRepository: ParkingEventInsightRepository
 
     @Autowired
     private lateinit var jdbcTemplate: JdbcTemplate
@@ -133,6 +137,11 @@ class ParkingFlowIntegrationTest {
         assertThat(exitInsight["price_factor"] as BigDecimal).isEqualByComparingTo("0.90")
         assertThat(exitInsight["base_price_snapshot"] as BigDecimal).isEqualByComparingTo("10.00")
         assertThat(exitInsight["amount"] as BigDecimal).isEqualByComparingTo("18.00")
+
+        val recentInsights = insightRepository.findRecent(3)
+        assertThat(recentInsights).hasSize(3)
+        assertThat(recentInsights.first().eventType.name).isEqualTo("EXIT")
+        assertThat(recentInsights.first().amount).isEqualByComparingTo("18.00")
 
         outboxPublisher.publishPending()
 

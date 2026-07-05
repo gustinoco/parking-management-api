@@ -2,6 +2,7 @@
 java = "21"
 kotlin = "2.1.21"
 spring-boot = "3.5.15"
+bootstrap = "5.3.8"
 
 [libraries]
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
@@ -22,6 +23,7 @@ spring-boot-testcontainers = { module = "org.springframework.boot:spring-boot-te
 testcontainers-junit-jupiter = { module = "org.testcontainers:junit-jupiter" }
 testcontainers-mysql = { module = "org.testcontainers:mysql" }
 testcontainers-kafka = { module = "org.testcontainers:kafka" }
+bootstrap = { module = "org.webjars:bootstrap", version.ref = "bootstrap" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

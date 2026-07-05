@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demonstração visual do serviço Estapar Parking">
+    <title>Estapar Parking</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+            <span class="brand-mark">E</span>
+            <span>Estapar Parking</span>
+        </a>
+        <div class="d-flex align-items-center gap-2 text-white-50 small">
+            <span id="health-dot" class="status-dot status-loading"></span>
+            <span id="health-label">Verificando serviço</span>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4 py-lg-5">
+    <section class="hero-card mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="eyebrow">Ambiente demonstrativo</span>
+                <h1 class="display-6 fw-bold mt-2 mb-3">Operação da garagem em uma única tela</h1>
+                <p class="lead text-secondary mb-0">
+                    Simule entrada, estacionamento e saída, consulte o faturamento e acompanhe os insights gerados pela API.
+                </p>
+            </div>
+            <div class="col-lg-4">
+                <div class="garage-summary">
+                    <div>
+                        <span class="summary-label">Setores</span>
+                        <strong id="sector-count">—</strong>
+                    </div>
+                    <div>
+                        <span class="summary-label">Vagas</span>
+                        <strong id="spot-count">—</strong>
+                    </div>
+                    <div>
+                        <span class="summary-label">Capacidade</span>
+                        <strong id="capacity-count">—</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="feedback" class="alert d-none" role="alert"></div>
+
+    <div class="row g-4">
+        <div class="col-xl-7">
+            <section class="card app-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+                        <div>
+                            <span class="eyebrow">Fluxo operacional</span>
+                            <h2 class="h4 mt-1 mb-1">Simular permanência</h2>
+                            <p class="text-secondary mb-0">Os botões chamam os webhooks reais da aplicação.</p>
+                        </div>
+                        <button id="reset-flow" class="btn btn-sm btn-outline-secondary" type="button">Reiniciar</button>
+                    </div>
+
+                    <div class="flow-steps mb-4" aria-label="Etapas da permanência">
+                        <div class="flow-step active" data-step="entry">
+                            <span>1</span>
+                            <small>Entrada</small>
+                        </div>
+                        <div class="flow-line"></div>
+                        <div class="flow-step" data-step="parked">
+                            <span>2</span>
+                            <small>Estacionado</small>
+                        </div>
+                        <div class="flow-line"></div>
+                        <div class="flow-step" data-step="exit">
+                            <span>3</span>
+                            <small>Saída</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-5">
+                            <label for="license-plate" class="form-label">Placa</label>
+                            <input id="license-plate" class="form-control form-control-lg text-uppercase" maxlength="10" value="DEMO001" autocomplete="off">
+                        </div>
+                        <div class="col-md-7">
+                            <label for="parking-spot" class="form-label">Vaga</label>
+                            <select id="parking-spot" class="form-select form-select-lg">
+                                <option value="">Carregando vagas...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex">
+                        <button id="entry-action" class="btn btn-primary btn-lg flex-fill" type="button">Registrar entrada</button>
+                        <button id="parked-action" class="btn btn-outline-primary btn-lg flex-fill" type="button">Estacionar</button>
+                        <button id="exit-action" class="btn btn-dark btn-lg flex-fill" type="button">Registrar saída</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-xl-5">
+            <div class="d-flex flex-column gap-4 h-100">
+                <section class="card app-card">
+                    <div class="card-body p-4">
+                        <span class="eyebrow">Financeiro</span>
+                        <h2 class="h4 mt-1">Consultar faturamento</h2>
+                        <div class="row g-3 align-items-end">
+                            <div class="col-sm-6">
+                                <label for="revenue-date" class="form-label">Data</label>
+                                <input id="revenue-date" type="date" class="form-control">
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="revenue-sector" class="form-label">Setor</label>
+                                <select id="revenue-sector" class="form-select"></select>
+                            </div>
+                            <div class="col-12 d-grid">
+                                <button id="revenue-action" class="btn btn-outline-dark" type="button">Consultar receita</button>
+                            </div>
+                        </div>
+                        <div id="revenue-result" class="revenue-result mt-3 d-none">
+                            <span>Receita encontrada</span>
+                            <strong id="revenue-amount">R$ 0,00</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card app-card flex-grow-1">
+                    <div class="card-body p-4">
+                        <span class="eyebrow">Observabilidade</span>
+                        <h2 class="h4 mt-1 mb-3">Acompanhar o sistema</h2>
+                        <div class="observability-links">
+                            <a href="/actuator/health/readiness" target="_blank" rel="noreferrer">
+                                <span class="link-icon health-icon">✓</span>
+                                <span><strong>Health check</strong><small>Readiness da API e MySQL</small></span>
+                            </a>
+                            <a id="business-dashboard-link" href="#" target="_blank" rel="noreferrer">
+                                <span class="link-icon business-icon">$</span>
+                                <span><strong>Dashboard de negócio</strong><small>Receita, ocupação e permanências</small></span>
+                            </a>
+                            <a id="technical-dashboard-link" href="#" target="_blank" rel="noreferrer">
+                                <span class="link-icon tech-icon">↗</span>
+                                <span><strong>Dashboard técnico</strong><small>HTTP, banco, Kafka e outbox</small></span>
+                            </a>
+                            <a id="prometheus-link" href="#" target="_blank" rel="noreferrer">
+                                <span class="link-icon prometheus-icon">P</span>
+                                <span><strong>Prometheus</strong><small>Explorar métricas coletadas</small></span>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <section class="card app-card mt-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                <div>
+                    <span class="eyebrow">Business insights</span>
+                    <h2 class="h4 mt-1 mb-0">Atividade recente</h2>
+                </div>
+                <button id="refresh-insights" class="btn btn-sm btn-outline-secondary" type="button">Atualizar</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Horário</th>
+                        <th>Evento</th>
+                        <th>Placa</th>
+                        <th>Setor / vaga</th>
+                        <th>Fator</th>
+                        <th class="text-end">Valor</th>
+                    </tr>
+                    </thead>
+                    <tbody id="insights-body">
+                    <tr><td colspan="6" class="text-center text-secondary py-4">Carregando atividade...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="container pb-4 text-center text-secondary small">
+    Estapar Parking · Kotlin 2.1 · Java 21 · Spring Boot
+</footer>
+
+<script src="/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
