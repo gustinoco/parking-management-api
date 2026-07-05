@@ -6,7 +6,12 @@ import br.com.estapar.parking.domain.event.GarageEvent
 import br.com.estapar.parking.domain.event.ParkedEvent
 import br.com.estapar.parking.domain.exception.GarageFullException
 import br.com.estapar.parking.domain.exception.GarageNotConfiguredException
+import br.com.estapar.parking.domain.exception.InvalidParkingTransitionException
+import br.com.estapar.parking.domain.exception.ParkingSessionNotFoundException
+import br.com.estapar.parking.domain.exception.ParkingSpotNotFoundException
+import br.com.estapar.parking.domain.exception.ParkingSpotOccupiedException
 import br.com.estapar.parking.domain.parking.ParkingSession
+import br.com.estapar.parking.domain.parking.ParkingSessionStatus
 import br.com.estapar.parking.domain.pricing.DynamicPricingPolicy
 import br.com.estapar.parking.repository.GarageRepository
 import br.com.estapar.parking.repository.ParkingSessionRepository
@@ -23,7 +28,7 @@ class WebhookService(
     fun process(event: GarageEvent) {
         when (event) {
             is EntryEvent -> processEntry(event)
-            is ParkedEvent -> Unit
+            is ParkedEvent -> processParked(event)
             is ExitEvent -> Unit
         }
     }
@@ -32,8 +37,7 @@ class WebhookService(
         val sectors = garageRepository.lockSectors()
         if (sectors.isEmpty()) throw GarageNotConfiguredException()
 
-        val licensePlate = event.licensePlate.trim().uppercase(Locale.ROOT)
-        require(licensePlate.isNotEmpty()) { "License plate must not be blank" }
+        val licensePlate = normalizeLicensePlate(event.licensePlate)
 
         val activeSession = parkingSessionRepository.findActiveByLicensePlateForUpdate(licensePlate)
         if (activeSession != null) return
@@ -49,5 +53,33 @@ class WebhookService(
                 priceFactor = DynamicPricingPolicy.factor(activeVehicles, capacity),
             ),
         )
+    }
+
+    private fun processParked(event: ParkedEvent) {
+        val licensePlate = normalizeLicensePlate(event.licensePlate)
+        val session = parkingSessionRepository.findActiveByLicensePlateForUpdate(licensePlate)
+            ?: throw ParkingSessionNotFoundException(licensePlate)
+        val spot = garageRepository.findSpotByCoordinatesForUpdate(event.latitude, event.longitude)
+            ?: throw ParkingSpotNotFoundException(event.latitude, event.longitude)
+
+        if (session.status == ParkingSessionStatus.PARKED) {
+            if (session.spotId == spot.id) return
+            throw InvalidParkingTransitionException(
+                "Vehicle $licensePlate is already parked at spot ${session.spotId}",
+            )
+        }
+
+        val occupyingSession = parkingSessionRepository.findActiveBySpotIdForUpdate(spot.id)
+        if (occupyingSession != null && occupyingSession.licensePlate != licensePlate) {
+            throw ParkingSpotOccupiedException(spot.id)
+        }
+
+        parkingSessionRepository.save(session.parkedAt(spot.id))
+    }
+
+    private fun normalizeLicensePlate(licensePlate: String): String {
+        val normalizedLicensePlate = licensePlate.trim().uppercase(Locale.ROOT)
+        require(normalizedLicensePlate.isNotEmpty()) { "License plate must not be blank" }
+        return normalizedLicensePlate
     }
 }

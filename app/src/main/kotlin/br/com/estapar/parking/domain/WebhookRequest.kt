@@ -15,11 +15,11 @@ data class WebhookRequest(
     @param:JsonProperty("event_type")
     val eventType: EventType,
     @param:JsonProperty("entry_time")
-    val entryTime: Instant? = null,
+    val entryTime: Instant?,
     @param:JsonProperty("exit_time")
-    val exitTime: Instant? = null,
-    val lat: Double? = null,
-    val lng: Double? = null,
+    val exitTime: Instant?,
+    val lat: Double?,
+    val lng: Double?,
 ) {
     fun toDomain(): GarageEvent = when (eventType) {
         EventType.ENTRY -> EntryEvent(licensePlate, requireNotNull(entryTime))

@@ -14,6 +14,17 @@ data class ParkingSession(
     val priceFactor: BigDecimal,
     val amount: BigDecimal?,
 ) {
+    fun parkedAt(spotId: Long): ParkingSession {
+        check(status == ParkingSessionStatus.ENTERED) {
+            "Only an entered parking session can be parked"
+        }
+
+        return copy(
+            spotId = spotId,
+            status = ParkingSessionStatus.PARKED,
+        )
+    }
+
     companion object {
         fun entered(
             licensePlate: String,

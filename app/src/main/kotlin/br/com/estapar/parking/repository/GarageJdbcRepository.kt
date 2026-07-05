@@ -40,6 +40,11 @@ class GarageJdbcRepository(
 
     override fun lockSectors() = sectorRepository.lockAll().map(SectorEntity::toDomain)
 
+    override fun findSpotByCoordinatesForUpdate(
+        latitude: Double,
+        longitude: Double,
+    ) = parkingSpotRepository.findByCoordinatesForUpdate(latitude, longitude)?.toDomain()
+
     private fun upsertSectors(configuration: GarageConfiguration) {
         if (configuration.sectors.isEmpty()) return
 

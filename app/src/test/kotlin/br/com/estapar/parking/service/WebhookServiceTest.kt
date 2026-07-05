@@ -1,8 +1,13 @@
 package br.com.estapar.parking.service
 
 import br.com.estapar.parking.domain.event.EntryEvent
+import br.com.estapar.parking.domain.event.ParkedEvent
 import br.com.estapar.parking.domain.exception.GarageFullException
+import br.com.estapar.parking.domain.exception.InvalidParkingTransitionException
+import br.com.estapar.parking.domain.exception.ParkingSessionNotFoundException
+import br.com.estapar.parking.domain.exception.ParkingSpotOccupiedException
 import br.com.estapar.parking.domain.garage.GarageConfiguration
+import br.com.estapar.parking.domain.garage.ParkingSpot
 import br.com.estapar.parking.domain.garage.Sector
 import br.com.estapar.parking.domain.parking.ParkingSession
 import br.com.estapar.parking.domain.parking.ParkingSessionStatus
@@ -51,6 +56,56 @@ class WebhookServiceTest {
         }.isInstanceOf(GarageFullException::class.java)
     }
 
+    @Test
+    fun `should bind entered vehicle to parking spot`() {
+        service.process(EntryEvent("ZUL0001", ENTRY_TIME))
+
+        service.process(ParkedEvent("ZUL0001", SPOT_LATITUDE, SPOT_LONGITUDE))
+
+        assertThat(parkingSessionRepository.sessions).hasSize(1)
+        assertThat(parkingSessionRepository.sessions.first().status).isEqualTo(ParkingSessionStatus.PARKED)
+        assertThat(parkingSessionRepository.sessions.first().spotId).isEqualTo(1L)
+    }
+
+    @Test
+    fun `should ignore duplicate parked event for same spot`() {
+        service.process(EntryEvent("ZUL0001", ENTRY_TIME))
+        service.process(ParkedEvent("ZUL0001", SPOT_LATITUDE, SPOT_LONGITUDE))
+
+        service.process(ParkedEvent("ZUL0001", SPOT_LATITUDE, SPOT_LONGITUDE))
+
+        assertThat(parkingSessionRepository.sessions).hasSize(1)
+        assertThat(parkingSessionRepository.sessions.first().spotId).isEqualTo(1L)
+    }
+
+    @Test
+    fun `should reject parked event without active entry`() {
+        assertThatThrownBy {
+            service.process(ParkedEvent("ZUL0001", SPOT_LATITUDE, SPOT_LONGITUDE))
+        }.isInstanceOf(ParkingSessionNotFoundException::class.java)
+    }
+
+    @Test
+    fun `should reject parking spot occupied by another vehicle`() {
+        parkingSessionRepository.sessions += activeSession("ZUL0001")
+            .copy(id = 1, spotId = 1, status = ParkingSessionStatus.PARKED)
+        parkingSessionRepository.sessions += activeSession("ZUL0002").copy(id = 2)
+
+        assertThatThrownBy {
+            service.process(ParkedEvent("ZUL0002", SPOT_LATITUDE, SPOT_LONGITUDE))
+        }.isInstanceOf(ParkingSpotOccupiedException::class.java)
+    }
+
+    @Test
+    fun `should reject moving parked vehicle to another spot`() {
+        parkingSessionRepository.sessions += activeSession("ZUL0001")
+            .copy(id = 1, spotId = 1, status = ParkingSessionStatus.PARKED)
+
+        assertThatThrownBy {
+            service.process(ParkedEvent("ZUL0001", SECOND_SPOT_LATITUDE, SECOND_SPOT_LONGITUDE))
+        }.isInstanceOf(InvalidParkingTransitionException::class.java)
+    }
+
     private fun activeSession(licensePlate: String) = ParkingSession.entered(
         licensePlate = licensePlate,
         entryTime = ENTRY_TIME,
@@ -59,20 +114,40 @@ class WebhookServiceTest {
 
     private class FakeGarageRepository(capacity: Int) : GarageRepository {
         private val sectors = listOf(Sector("A", BigDecimal.TEN, capacity))
+        private val spots = listOf(
+            ParkingSpot(1, "A", SPOT_LATITUDE, SPOT_LONGITUDE),
+            ParkingSpot(2, "A", SECOND_SPOT_LATITUDE, SECOND_SPOT_LONGITUDE),
+        )
 
         override fun save(configuration: GarageConfiguration) = Unit
 
         override fun findConfiguration(): GarageConfiguration? = null
 
         override fun lockSectors(): List<Sector> = sectors
+
+        override fun findSpotByCoordinatesForUpdate(
+            latitude: Double,
+            longitude: Double,
+        ): ParkingSpot? = spots.firstOrNull {
+            it.latitude == latitude && it.longitude == longitude
+        }
     }
 
     private class FakeParkingSessionRepository : ParkingSessionRepository {
         val sessions = mutableListOf<ParkingSession>()
 
         override fun save(session: ParkingSession): ParkingSession {
-            val persistedSession = session.copy(id = sessions.size.toLong() + 1)
-            sessions += persistedSession
+            val persistedSession = if (session.id == null) {
+                session.copy(id = sessions.size.toLong() + 1)
+            } else {
+                session
+            }
+            val index = sessions.indexOfFirst { it.id == persistedSession.id }
+            if (index >= 0) {
+                sessions[index] = persistedSession
+            } else {
+                sessions += persistedSession
+            }
             return persistedSession
         }
 
@@ -93,5 +168,9 @@ class WebhookServiceTest {
 
     private companion object {
         val ENTRY_TIME: Instant = Instant.parse("2025-01-01T12:00:00Z")
+        const val SPOT_LATITUDE = -23.561684
+        const val SPOT_LONGITUDE = -46.655981
+        const val SECOND_SPOT_LATITUDE = -23.561685
+        const val SECOND_SPOT_LONGITUDE = -46.655982
     }
 }

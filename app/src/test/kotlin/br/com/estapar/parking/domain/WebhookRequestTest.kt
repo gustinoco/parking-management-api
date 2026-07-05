@@ -1,0 +1,49 @@
+package br.com.estapar.parking.domain
+
+import br.com.estapar.parking.domain.event.EntryEvent
+import br.com.estapar.parking.domain.event.ParkedEvent
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import com.fasterxml.jackson.module.kotlin.readValue
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import java.time.Instant
+
+class WebhookRequestTest {
+    private val objectMapper = jacksonObjectMapper().registerModule(JavaTimeModule())
+
+    @Test
+    fun `should deserialize entry event`() {
+        val request = objectMapper.readValue<WebhookRequest>(
+            """
+            {
+              "license_plate": "ZUL0001",
+              "entry_time": "2025-01-01T12:00:00.000Z",
+              "event_type": "ENTRY"
+            }
+            """.trimIndent(),
+        )
+
+        assertThat(request.toDomain()).isEqualTo(
+            EntryEvent("ZUL0001", Instant.parse("2025-01-01T12:00:00Z")),
+        )
+    }
+
+    @Test
+    fun `should deserialize parked event`() {
+        val request = objectMapper.readValue<WebhookRequest>(
+            """
+            {
+              "license_plate": "ZUL0001",
+              "lat": -23.561684,
+              "lng": -46.655981,
+              "event_type": "PARKED"
+            }
+            """.trimIndent(),
+        )
+
+        assertThat(request.toDomain()).isEqualTo(
+            ParkedEvent("ZUL0001", -23.561684, -46.655981),
+        )
+    }
+}
