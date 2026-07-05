@@ -1,0 +1,19 @@
+package br.com.estapar.parking.client.dto
+
+import br.com.estapar.parking.domain.garage.Sector
+import com.fasterxml.jackson.annotation.JsonProperty
+import java.math.BigDecimal
+
+@JvmRecord
+data class SectorResponse(
+    val sector: String,
+    val basePrice: BigDecimal,
+    @param:JsonProperty("max_capacity")
+    val maxCapacity: Int,
+) {
+    fun toDomain() = Sector(
+        id = sector,
+        basePrice = basePrice,
+        maxCapacity = maxCapacity,
+    )
+}
