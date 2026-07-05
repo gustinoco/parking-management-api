@@ -28,6 +28,11 @@ dependencies {
     runtimeOnly(libs.mysql.connector)
 
     testImplementation(libs.spring.boot.starter.webmvc.test)
+    testImplementation(libs.spring.boot.testcontainers)
+    testImplementation(libs.spring.kafka.test)
+    testImplementation(libs.testcontainers.junit.jupiter)
+    testImplementation(libs.testcontainers.mysql)
+    testImplementation(libs.testcontainers.kafka)
 }
 
 tasks.test {
