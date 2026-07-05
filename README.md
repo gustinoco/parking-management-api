@@ -222,6 +222,29 @@ Exemplo de mensagem:
 
 Como a entrega é pelo menos uma vez, consumidores devem usar `eventId` para deduplicação.
 
+## Observabilidade
+
+A stack local utiliza Prometheus para coletar e armazenar métricas e Grafana para visualização. Ela sobe junto com o Docker Compose e já provisiona o datasource e o dashboard `Estapar Parking - Observabilidade`.
+
+Acessos padrão:
+
+- Grafana: `http://localhost:3001`, usuário `admin`, senha `admin`.
+- Prometheus: `http://localhost:9090`.
+- Health geral: `http://localhost:3003/actuator/health`.
+- Liveness: `http://localhost:3003/actuator/health/liveness`.
+- Readiness com verificação do MySQL: `http://localhost:3003/actuator/health/readiness`.
+- Métricas da aplicação: `http://localhost:3003/actuator/prometheus`.
+
+O dashboard versionado em `infra/observability/grafana/dashboards` contém:
+
+- disponibilidade HTTP da aplicação, verificada pelo Blackbox Exporter;
+- disponibilidade, conexões e atividade do MySQL, via MySQL Exporter e HikariCP;
+- quantidade de brokers, partições, offsets e publicação no Kafka;
+- eventos pendentes e com falha no transactional outbox;
+- taxa de requisições e latência HTTP p95.
+
+Os componentes internos de coleta são `mysql-exporter`, `kafka-exporter` e `blackbox-exporter`. Em um ambiente real, os endpoints Actuator e as credenciais do Grafana devem ficar restritos à rede de administração.
+
 ## Testes
 
 Com Docker disponível, o comando executa testes unitários, de controller e de integração:
@@ -253,6 +276,10 @@ O teste de integração cria MySQL e Kafka descartáveis, aplica todas as migrat
 | `KAFKA_TOPIC` | `parking.events.v1` | Tópico de eventos |
 | `OUTBOX_BATCH_SIZE` | `100` | Tamanho máximo do lote |
 | `OUTBOX_PUBLISH_DELAY` | `1000` | Intervalo entre publicações, em ms |
+| `PROMETHEUS_PORT` | `9090` | Porta da interface do Prometheus |
+| `GRAFANA_PORT` | `3001` | Porta da interface do Grafana |
+| `GRAFANA_ADMIN_USER` | `admin` | Usuário administrativo local do Grafana |
+| `GRAFANA_ADMIN_PASSWORD` | `admin` | Senha administrativa local do Grafana |
 
 ## Limitações conhecidas
 
