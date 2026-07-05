@@ -18,6 +18,16 @@ repositories {
 dependencies {
     implementation(platform(libs.spring.boot.bom))
     implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.boot.starter.data.jdbc)
     implementation(libs.kotlin.reflect)
     implementation(libs.jackson.module.kotlin)
+    implementation(libs.flyway.core)
+    runtimeOnly(libs.flyway.mysql)
+    runtimeOnly(libs.mysql.connector)
+
+    testImplementation(libs.spring.boot.starter.webmvc.test)
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
