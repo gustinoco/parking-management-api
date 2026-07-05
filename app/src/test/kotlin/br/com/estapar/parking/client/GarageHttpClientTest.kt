@@ -17,9 +17,9 @@ class GarageHttpClientTest {
     fun `should fetch and map garage configuration`() {
         val restClientBuilder = RestClient.builder()
         val server = MockRestServiceServer.bindTo(restClientBuilder).build()
-        val client = GarageHttpClient(restClientBuilder, "http://localhost:8080")
+        val client = GarageHttpClient(restClientBuilder, "http://localhost:3000")
 
-        server.expect(requestTo("http://localhost:8080/garage"))
+        server.expect(requestTo("http://localhost:3000/garage"))
             .andExpect(method(HttpMethod.GET))
             .andRespond(
                 withSuccess(
@@ -28,7 +28,7 @@ class GarageHttpClientTest {
                       "garage": [
                         {
                           "sector": "A",
-                          "basePrice": 10.0,
+                          "base_price": 10.0,
                           "max_capacity": 100
                         }
                       ],

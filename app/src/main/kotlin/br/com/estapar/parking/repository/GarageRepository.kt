@@ -1,9 +1,12 @@
 package br.com.estapar.parking.repository
 
 import br.com.estapar.parking.domain.garage.GarageConfiguration
+import br.com.estapar.parking.domain.garage.Sector
 
 interface GarageRepository {
-    fun replace(configuration: GarageConfiguration)
+    fun save(configuration: GarageConfiguration)
 
     fun findConfiguration(): GarageConfiguration?
+
+    fun lockSectors(): List<Sector>
 }

@@ -14,6 +14,6 @@ class GarageInitializationService(
 
     override fun run(args: ApplicationArguments) {
         val configuration = garageClient.fetchConfiguration()
-        garageRepository.replace(configuration)
+        garageRepository.save(configuration)
     }
 }

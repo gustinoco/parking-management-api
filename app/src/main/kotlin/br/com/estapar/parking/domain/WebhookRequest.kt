@@ -1,4 +1,4 @@
-package br.com.estapar.parking.infra.web
+package br.com.estapar.parking.domain
 
 import br.com.estapar.parking.domain.event.EntryEvent
 import br.com.estapar.parking.domain.event.EventType
