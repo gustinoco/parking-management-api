@@ -2,13 +2,18 @@ package br.com.estapar.parking.controller
 
 import br.com.estapar.parking.domain.revenue.RevenueQuery
 import br.com.estapar.parking.service.RevenueService
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.PastOrPresent
+import jakarta.validation.constraints.Size
 import org.springframework.format.annotation.DateTimeFormat
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.time.LocalDate
 
 @RestController
+@Validated
 class RevenueController(
     private val revenueService: RevenueService,
 ) {
@@ -17,8 +22,12 @@ class RevenueController(
     fun find(
         @RequestParam
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+        @PastOrPresent
         date: LocalDate,
-        @RequestParam sector: String,
+        @RequestParam
+        @NotBlank
+        @Size(max = 20)
+        sector: String,
     ): RevenueResponse = RevenueResponse.fromDomain(
         revenueService.find(RevenueQuery(date, sector)),
     )

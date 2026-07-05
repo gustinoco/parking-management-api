@@ -19,6 +19,7 @@ dependencies {
     implementation(platform(libs.spring.boot.bom))
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.data.jdbc)
+    implementation(libs.spring.boot.starter.validation)
     implementation(libs.kotlin.reflect)
     implementation(libs.jackson.module.kotlin)
     implementation(libs.flyway.core)

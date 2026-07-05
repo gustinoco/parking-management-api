@@ -2,6 +2,7 @@ package br.com.estapar.parking.controller
 
 import br.com.estapar.parking.domain.WebhookRequest
 import br.com.estapar.parking.service.WebhookService
+import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -14,7 +15,7 @@ class WebhookController(
 ) {
     @PostMapping("/webhook")
     @ResponseStatus(HttpStatus.OK)
-    fun receive(@RequestBody request: WebhookRequest) {
+    fun receive(@Valid @RequestBody request: WebhookRequest) {
         webhookService.process(request.toDomain())
     }
 }

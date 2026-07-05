@@ -5,12 +5,17 @@ import br.com.estapar.parking.domain.event.EventType
 import br.com.estapar.parking.domain.event.ExitEvent
 import br.com.estapar.parking.domain.event.GarageEvent
 import br.com.estapar.parking.domain.event.ParkedEvent
+import br.com.estapar.parking.domain.exception.InvalidWebhookEventException
 import com.fasterxml.jackson.annotation.JsonProperty
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
 import java.time.Instant
 
 @JvmRecord
 data class WebhookRequest(
     @param:JsonProperty("license_plate")
+    @field:NotBlank
+    @field:Size(max = 10)
     val licensePlate: String,
     @param:JsonProperty("event_type")
     val eventType: EventType,
@@ -23,11 +28,32 @@ data class WebhookRequest(
 ) {
     fun toDomain(): GarageEvent {
         if (eventType == EventType.ENTRY) {
-            return EntryEvent(licensePlate, requireNotNull(entryTime))
+            return EntryEvent(
+                licensePlate,
+                entryTime.requiredFor("entry_time", EventType.ENTRY),
+            )
         }
         if (eventType == EventType.PARKED) {
-            return ParkedEvent(licensePlate, requireNotNull(lat), requireNotNull(lng))
+            val latitude = lat.requiredFor("lat", EventType.PARKED)
+            val longitude = lng.requiredFor("lng", EventType.PARKED)
+            validateCoordinates(latitude, longitude)
+            return ParkedEvent(licensePlate, latitude, longitude)
         }
-        return ExitEvent(licensePlate, requireNotNull(exitTime))
+        return ExitEvent(
+            licensePlate,
+            exitTime.requiredFor("exit_time", EventType.EXIT),
+        )
+    }
+
+    private fun <T> T?.requiredFor(field: String, type: EventType): T =
+        this ?: throw InvalidWebhookEventException("$field is required for $type event")
+
+    private fun validateCoordinates(latitude: Double, longitude: Double) {
+        if (!latitude.isFinite() || latitude !in -90.0..90.0) {
+            throw InvalidWebhookEventException("lat must be between -90 and 90")
+        }
+        if (!longitude.isFinite() || longitude !in -180.0..180.0) {
+            throw InvalidWebhookEventException("lng must be between -180 and 180")
+        }
     }
 }
