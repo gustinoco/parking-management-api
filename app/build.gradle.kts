@@ -22,6 +22,7 @@ dependencies {
     implementation(libs.kotlin.reflect)
     implementation(libs.jackson.module.kotlin)
     implementation(libs.flyway.core)
+    implementation(libs.spring.kafka)
     runtimeOnly(libs.flyway.mysql)
     runtimeOnly(libs.mysql.connector)
 

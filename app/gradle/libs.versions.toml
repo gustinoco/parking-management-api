@@ -13,6 +13,7 @@ jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-
 mysql-connector = { module = "com.mysql:mysql-connector-j" }
 flyway-core = { module = "org.flywaydb:flyway-core" }
 flyway-mysql = { module = "org.flywaydb:flyway-mysql" }
+spring-kafka = { module = "org.springframework.kafka:spring-kafka" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

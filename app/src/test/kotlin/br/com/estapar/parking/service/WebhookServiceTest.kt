@@ -2,6 +2,8 @@ package br.com.estapar.parking.service
 
 import br.com.estapar.parking.domain.event.EntryEvent
 import br.com.estapar.parking.domain.event.ExitEvent
+import br.com.estapar.parking.domain.event.OutboxEvent
+import br.com.estapar.parking.domain.event.ParkingEventMessage
 import br.com.estapar.parking.domain.event.ParkedEvent
 import br.com.estapar.parking.domain.exception.GarageFullException
 import br.com.estapar.parking.domain.exception.InvalidParkingTransitionException
@@ -14,21 +16,27 @@ import br.com.estapar.parking.domain.parking.ParkingSession
 import br.com.estapar.parking.domain.parking.ParkingSessionStatus
 import br.com.estapar.parking.repository.GarageRepository
 import br.com.estapar.parking.repository.ParkingSessionRepository
+import br.com.estapar.parking.repository.OutboxRepository
 import br.com.estapar.parking.repository.ProcessedWebhookEventRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.Instant
+import java.time.Clock
+import java.time.ZoneOffset
 
 class WebhookServiceTest {
     private val garageRepository = FakeGarageRepository(capacity = 4)
     private val parkingSessionRepository = FakeParkingSessionRepository()
     private val processedEventRepository = FakeProcessedWebhookEventRepository()
+    private val outboxRepository = FakeOutboxRepository()
     private val service = WebhookService(
         garageRepository,
         parkingSessionRepository,
         processedEventRepository,
+        outboxRepository,
+        Clock.fixed(ENTRY_TIME, ZoneOffset.UTC),
     )
 
     @Test
@@ -140,6 +148,7 @@ class WebhookServiceTest {
 
         assertThat(parkingSessionRepository.sessions).hasSize(1)
         assertThat(parkingSessionRepository.sessions.single().status).isEqualTo(ParkingSessionStatus.EXITED)
+        assertThat(outboxRepository.messages).hasSize(3)
     }
 
     @Test
@@ -243,6 +252,20 @@ class WebhookServiceTest {
         ) {
             eventIds += eventId
         }
+    }
+
+    private class FakeOutboxRepository : OutboxRepository {
+        val messages = mutableListOf<ParkingEventMessage>()
+
+        override fun save(message: ParkingEventMessage) {
+            messages += message
+        }
+
+        override fun lockPending(limit: Int): List<OutboxEvent> = emptyList()
+
+        override fun markPublished(eventId: String, publishedAt: Instant) = Unit
+
+        override fun markFailed(eventId: String, error: String) = Unit
     }
 
     private companion object {
