@@ -82,19 +82,19 @@ O Grafana local permite acesso anônimo somente para leitura, facilitando a apre
 
 A interface reúne o fluxo de entrada, estacionamento e saída, além da consulta de faturamento e dos atalhos operacionais.
 
-![Interface demonstrativa da operação da garagem](docs/images/demo-interface.png)
+![Interface demonstrativa da operação da garagem](./docs/images/demo-interface.png)
 
 #### Dashboard de negócio
 
 O dashboard de business insights acompanha receita, ticket médio, permanências, ocupação e indicadores por setor.
 
-![Dashboard Grafana de métricas de negócio](docs/images/business-insights-dashboard.png)
+![Dashboard Grafana de métricas de negócio](./docs/images/business-insights-dashboard.png)
 
 #### Dashboard de observabilidade
 
 O painel técnico consolida a saúde da API, do MySQL, do Kafka e do transactional outbox, junto das métricas HTTP.
 
-![Dashboard Grafana de observabilidade técnica](docs/images/observability-dashboard.png)
+![Dashboard Grafana de observabilidade técnica](./docs/images/observability-dashboard.png)
 
 Para encerrar e preservar os dados do MySQL:
 
