@@ -46,11 +46,35 @@ class ResilientGarageClientTest {
             .isEqualTo(CircuitBreaker.State.CLOSED)
     }
 
-    private fun circuitBreakerRegistry(minimumCalls: Int): CircuitBreakerRegistry = CircuitBreakerRegistry.of(
+    @Test
+    fun `should close half open circuit after successful probe`() {
+        val configuration = GarageConfiguration(emptyList(), emptyList())
+        val delegate = StubGarageClient(configuration, IllegalStateException("Simulator unavailable"))
+        val circuitBreakerRegistry = circuitBreakerRegistry(minimumCalls = 1, permittedHalfOpenCalls = 1)
+        val client = ResilientGarageClient(delegate, circuitBreakerRegistry, retryRegistry(maxAttempts = 1))
+        val circuitBreaker = circuitBreakerRegistry.circuitBreaker(ResilientGarageClient.CIRCUIT_BREAKER_NAME)
+
+        assertThatThrownBy(client::fetchConfiguration)
+            .isInstanceOf(IllegalStateException::class.java)
+        assertThat(circuitBreaker.state).isEqualTo(CircuitBreaker.State.OPEN)
+
+        circuitBreaker.transitionToHalfOpenState()
+        delegate.failure = null
+
+        assertThat(client.fetchConfiguration()).isEqualTo(configuration)
+        assertThat(circuitBreaker.state).isEqualTo(CircuitBreaker.State.CLOSED)
+        assertThat(delegate.calls).isEqualTo(2)
+    }
+
+    private fun circuitBreakerRegistry(
+        minimumCalls: Int,
+        permittedHalfOpenCalls: Int = 10,
+    ): CircuitBreakerRegistry = CircuitBreakerRegistry.of(
         CircuitBreakerConfig.custom()
             .slidingWindowSize(minimumCalls)
             .minimumNumberOfCalls(minimumCalls)
             .failureRateThreshold(50f)
+            .permittedNumberOfCallsInHalfOpenState(permittedHalfOpenCalls)
             .waitDurationInOpenState(Duration.ofMinutes(1))
             .build(),
     )
@@ -64,7 +88,7 @@ class ResilientGarageClientTest {
 
     private class StubGarageClient(
         private val configuration: GarageConfiguration? = null,
-        private val failure: RuntimeException? = null,
+        var failure: RuntimeException? = null,
     ) : GarageClient {
         var calls = 0
 
