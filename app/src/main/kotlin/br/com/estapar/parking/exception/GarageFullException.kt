@@ -1,3 +1,3 @@
 package br.com.estapar.parking.exception
 
-class GarageFullException : RuntimeException("Garage is full")
+class GarageFullException : RuntimeException(ErrorMessages.GARAGE_FULL)

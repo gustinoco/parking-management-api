@@ -1,5 +1,6 @@
 package br.com.estapar.parking.domain.pricing
 
+import br.com.estapar.parking.exception.ErrorMessages
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Duration
@@ -16,9 +17,9 @@ object ParkingFeePolicy {
         priceFactor: BigDecimal,
     ): BigDecimal {
         val duration = Duration.between(entryTime, exitTime)
-        require(!duration.isNegative) { "Exit time must not be before entry time" }
-        require(basePrice.signum() >= 0) { "Base price must not be negative" }
-        require(priceFactor.signum() > 0) { "Price factor must be greater than zero" }
+        require(!duration.isNegative) { ErrorMessages.EXIT_TIME_BEFORE_ENTRY_TIME }
+        require(basePrice.signum() >= 0) { ErrorMessages.BASE_PRICE_NEGATIVE }
+        require(priceFactor.signum() > 0) { ErrorMessages.PRICE_FACTOR_NOT_POSITIVE }
 
         if (duration <= FREE_PERIOD) return BigDecimal.ZERO.setScale(2)
 

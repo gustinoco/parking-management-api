@@ -1,5 +1,6 @@
 package br.com.estapar.parking.domain.pricing
 
+import br.com.estapar.parking.exception.ErrorMessages
 import java.math.BigDecimal
 
 object DynamicPricingPolicy {
@@ -9,8 +10,8 @@ object DynamicPricingPolicy {
     private val TWENTY_FIVE_PERCENT_INCREASE_FACTOR = BigDecimal("1.25")
 
     fun factor(activeVehicles: Long, capacity: Long): BigDecimal {
-        require(capacity > 0) { "Garage capacity must be greater than zero" }
-        require(activeVehicles in 0..capacity) { "Active vehicles must be within garage capacity" }
+        require(capacity > 0) { ErrorMessages.GARAGE_CAPACITY_NOT_POSITIVE }
+        require(activeVehicles in 0..capacity) { ErrorMessages.ACTIVE_VEHICLES_OUT_OF_CAPACITY }
 
         return when {
             activeVehicles * 4 < capacity -> DISCOUNT_FACTOR

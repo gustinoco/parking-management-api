@@ -2,6 +2,7 @@ package br.com.estapar.parking.controller
 
 import br.com.estapar.parking.controller.response.RevenueResponse
 import br.com.estapar.parking.domain.revenue.RevenueQuery
+import br.com.estapar.parking.exception.ErrorMessages
 import br.com.estapar.parking.service.revenue.RevenueService
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.PastOrPresent
@@ -23,11 +24,11 @@ class RevenueController(
     fun find(
         @RequestParam
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-        @PastOrPresent
+        @PastOrPresent(message = ErrorMessages.DATE_PAST_OR_PRESENT)
         date: LocalDate,
         @RequestParam
-        @NotBlank
-        @Size(max = 20)
+        @NotBlank(message = ErrorMessages.SECTOR_REQUIRED)
+        @Size(max = 20, message = ErrorMessages.SECTOR_MAX_SIZE)
         sector: String,
     ): RevenueResponse = RevenueResponse.fromDomain(
         revenueService.find(RevenueQuery(date, sector)),

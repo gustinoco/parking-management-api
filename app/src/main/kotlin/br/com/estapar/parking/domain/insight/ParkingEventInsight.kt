@@ -6,6 +6,7 @@ import br.com.estapar.parking.domain.event.ExitEvent
 import br.com.estapar.parking.domain.event.GarageEvent
 import br.com.estapar.parking.domain.event.ParkedEvent
 import br.com.estapar.parking.domain.parking.ParkingSession
+import br.com.estapar.parking.exception.ErrorMessages
 import java.math.BigDecimal
 import java.time.Duration
 import java.time.Instant
@@ -36,7 +37,7 @@ data class ParkingEventInsight(
             processedAt: Instant,
         ) = ParkingEventInsight(
             eventId = eventId,
-            sessionId = requireNotNull(session.id) { "Persisted parking session must have an id" },
+            sessionId = requireNotNull(session.id) { ErrorMessages.PERSISTED_PARKING_SESSION_ID_REQUIRED },
             eventType = event.type,
             licensePlate = session.licensePlate,
             sectorId = sectorId,

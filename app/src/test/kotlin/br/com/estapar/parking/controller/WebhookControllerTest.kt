@@ -1,7 +1,8 @@
 package br.com.estapar.parking.controller
 
-import br.com.estapar.parking.controller.exception.ApiExceptionHandler
+import br.com.estapar.parking.exception.ApiExceptionHandler
 import br.com.estapar.parking.domain.event.EntryEvent
+import br.com.estapar.parking.exception.ErrorMessages
 import br.com.estapar.parking.exception.GarageFullException
 import br.com.estapar.parking.service.webhook.WebhookService
 import org.junit.jupiter.api.BeforeEach
@@ -50,7 +51,7 @@ class WebhookControllerTest {
         }.andExpect {
             status { isBadRequest() }
             jsonPath("$.code") { value("INVALID_REQUEST") }
-            jsonPath("$.message") { value("entry_time is required for ENTRY event") }
+            jsonPath("$.message") { value(ErrorMessages.requiredForEvent("entry_time", "ENTRY")) }
             jsonPath("$.path") { value("/webhook") }
             jsonPath("$.timestamp") { value("2025-01-01T12:00:00Z") }
         }
@@ -71,7 +72,7 @@ class WebhookControllerTest {
         }.andExpect {
             status { isBadRequest() }
             jsonPath("$.code") { value("INVALID_REQUEST") }
-            jsonPath("$.message") { value("licensePlate: must not be blank") }
+            jsonPath("$.message") { value(ErrorMessages.fieldError("licensePlate", ErrorMessages.LICENSE_PLATE_REQUIRED)) }
         }
     }
 
@@ -94,7 +95,7 @@ class WebhookControllerTest {
         }.andExpect {
             status { isConflict() }
             jsonPath("$.code") { value("CONFLICT") }
-            jsonPath("$.message") { value("Garage is full") }
+            jsonPath("$.message") { value(ErrorMessages.GARAGE_FULL) }
         }
     }
 
@@ -106,7 +107,7 @@ class WebhookControllerTest {
         }.andExpect {
             status { isBadRequest() }
             jsonPath("$.code") { value("INVALID_REQUEST") }
-            jsonPath("$.message") { value("Malformed JSON request") }
+            jsonPath("$.message") { value(ErrorMessages.MALFORMED_JSON_REQUEST) }
         }
     }
 }

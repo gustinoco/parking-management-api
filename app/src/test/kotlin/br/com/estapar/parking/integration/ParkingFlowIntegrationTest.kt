@@ -3,7 +3,7 @@ package br.com.estapar.parking.integration
 import br.com.estapar.parking.domain.event.EntryEvent
 import br.com.estapar.parking.domain.event.ExitEvent
 import br.com.estapar.parking.domain.event.ParkedEvent
-import br.com.estapar.parking.domain.garage.GarageConfiguration
+import br.com.estapar.parking.configuration.GarageConfiguration
 import br.com.estapar.parking.domain.garage.ParkingSpot
 import br.com.estapar.parking.domain.garage.Sector
 import br.com.estapar.parking.domain.revenue.RevenueQuery

@@ -1,6 +1,6 @@
 package br.com.estapar.parking.client.garage.http.dto
 
-import br.com.estapar.parking.domain.garage.GarageConfiguration
+import br.com.estapar.parking.configuration.GarageConfiguration
 
 @JvmRecord
 data class GarageResponse(

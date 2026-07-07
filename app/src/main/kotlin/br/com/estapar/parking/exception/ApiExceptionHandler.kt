@@ -49,7 +49,7 @@ class ApiExceptionHandler(
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun handleBeanValidation(exception: MethodArgumentNotValidException, request: HttpServletRequest): ResponseEntity<ErrorResponse> {
         val message = exception.bindingResult.fieldErrors
-            .joinToString("; ") { "${it.field}: ${it.defaultMessage ?: "invalid value"}" }
+            .joinToString("; ") { ErrorMessages.fieldError(it.field, it.defaultMessage ?: ErrorMessages.INVALID_VALUE) }
         return response(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_REQUEST, message, request)
     }
 
@@ -58,11 +58,11 @@ class ApiExceptionHandler(
         ConstraintViolationException::class,
     )
     fun handleConstraintValidation(exception: Exception, request: HttpServletRequest) =
-        response(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_REQUEST, "Request validation failed", request)
+        response(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_REQUEST, ErrorMessages.REQUEST_VALIDATION_FAILED, request)
 
     @ExceptionHandler(HttpMessageNotReadableException::class)
     fun handleUnreadableMessage(exception: HttpMessageNotReadableException, request: HttpServletRequest) =
-        response(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_REQUEST, "Malformed JSON request", request)
+        response(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_REQUEST, ErrorMessages.MALFORMED_JSON_REQUEST, request)
 
     @ExceptionHandler(
         MissingServletRequestParameterException::class,
@@ -73,8 +73,8 @@ class ApiExceptionHandler(
 
     @ExceptionHandler(Exception::class)
     fun handleUnexpected(exception: Exception, request: HttpServletRequest): ResponseEntity<ErrorResponse> {
-        logger.error("Unexpected error while processing {}", request.requestURI, exception)
-        return response(HttpStatus.INTERNAL_SERVER_ERROR, ApiErrorCode.INTERNAL_ERROR, "Unexpected internal error", request)
+        logger.error(ErrorMessages.UNEXPECTED_ERROR_LOG, request.requestURI, exception)
+        return response(HttpStatus.INTERNAL_SERVER_ERROR, ApiErrorCode.INTERNAL_ERROR, ErrorMessages.UNEXPECTED_INTERNAL_ERROR, request)
     }
 
     private fun response(

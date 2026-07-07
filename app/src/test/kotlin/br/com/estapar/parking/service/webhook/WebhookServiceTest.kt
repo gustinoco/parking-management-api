@@ -9,7 +9,7 @@ import br.com.estapar.parking.exception.GarageFullException
 import br.com.estapar.parking.exception.InvalidParkingTransitionException
 import br.com.estapar.parking.exception.ParkingSessionNotFoundException
 import br.com.estapar.parking.exception.ParkingSpotOccupiedException
-import br.com.estapar.parking.domain.garage.GarageConfiguration
+import br.com.estapar.parking.configuration.GarageConfiguration
 import br.com.estapar.parking.domain.garage.ParkingSpot
 import br.com.estapar.parking.domain.garage.Sector
 import br.com.estapar.parking.domain.insight.ParkingEventInsight

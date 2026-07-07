@@ -1,3 +1,3 @@
 package br.com.estapar.parking.exception
 
-class GarageNotConfiguredException : RuntimeException("Garage is not configured")
+class GarageNotConfiguredException : RuntimeException(ErrorMessages.GARAGE_NOT_CONFIGURED)

@@ -8,6 +8,7 @@ import br.com.estapar.parking.domain.event.ParkingEventMessage
 import br.com.estapar.parking.domain.event.WebhookEventFingerprint
 import br.com.estapar.parking.exception.GarageFullException
 import br.com.estapar.parking.exception.GarageNotConfiguredException
+import br.com.estapar.parking.exception.ErrorMessages
 import br.com.estapar.parking.exception.InvalidParkingTransitionException
 import br.com.estapar.parking.exception.ParkingSessionNotFoundException
 import br.com.estapar.parking.exception.ParkingSectorNotFoundException
@@ -101,7 +102,7 @@ class WebhookService(
         if (session.status == ParkingSessionStatus.PARKED) {
             if (session.spotId == spot.id) return session
             throw InvalidParkingTransitionException(
-                "Vehicle $licensePlate is already parked at spot ${session.spotId}",
+                ErrorMessages.vehicleAlreadyParkedAtSpot(licensePlate, session.spotId),
             )
         }
 
@@ -130,12 +131,12 @@ class WebhookService(
 
         if (session.status != ParkingSessionStatus.PARKED || session.spotId == null) {
             throw InvalidParkingTransitionException(
-                "Vehicle $licensePlate cannot exit before being parked",
+                ErrorMessages.vehicleCannotExitBeforeParking(licensePlate),
             )
         }
 
         val basePrice = requireNotNull(session.basePriceSnapshot) {
-            "Base price snapshot is missing for parking session ${session.id}"
+            ErrorMessages.missingBasePriceSnapshot(session.id)
         }
         val amount = ParkingFeePolicy.calculate(
             entryTime = session.entryTime,
@@ -149,7 +150,7 @@ class WebhookService(
 
     private fun normalizeLicensePlate(licensePlate: String): String {
         val normalizedLicensePlate = licensePlate.trim().uppercase(Locale.ROOT)
-        require(normalizedLicensePlate.isNotEmpty()) { "License plate must not be blank" }
+        require(normalizedLicensePlate.isNotEmpty()) { ErrorMessages.LICENSE_PLATE_REQUIRED }
         return normalizedLicensePlate
     }
 }

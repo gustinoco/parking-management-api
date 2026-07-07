@@ -1,7 +1,7 @@
 package br.com.estapar.parking.client.garage.resilience
 
-import br.com.estapar.parking.domain.garage.GarageClient
-import br.com.estapar.parking.domain.garage.GarageConfiguration
+import br.com.estapar.parking.client.garage.GarageClient
+import br.com.estapar.parking.configuration.GarageConfiguration
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException
 import io.github.resilience4j.circuitbreaker.CircuitBreaker
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig

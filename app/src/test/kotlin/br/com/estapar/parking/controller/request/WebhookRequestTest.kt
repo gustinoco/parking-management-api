@@ -3,6 +3,7 @@ package br.com.estapar.parking.controller.request
 import br.com.estapar.parking.domain.event.EntryEvent
 import br.com.estapar.parking.domain.event.ExitEvent
 import br.com.estapar.parking.domain.event.ParkedEvent
+import br.com.estapar.parking.exception.ErrorMessages
 import br.com.estapar.parking.exception.InvalidWebhookEventException
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
@@ -80,6 +81,6 @@ class WebhookRequestTest {
 
         assertThatThrownBy(request::toDomain)
             .isInstanceOf(InvalidWebhookEventException::class.java)
-            .hasMessage("lat must be between -90 and 90")
+            .hasMessage(ErrorMessages.LATITUDE_OUT_OF_RANGE)
     }
 }

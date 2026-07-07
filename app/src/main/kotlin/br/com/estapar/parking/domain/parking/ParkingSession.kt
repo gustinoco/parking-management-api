@@ -1,5 +1,6 @@
 package br.com.estapar.parking.domain.parking
 
+import br.com.estapar.parking.exception.ErrorMessages
 import java.math.BigDecimal
 import java.time.Instant
 
@@ -17,7 +18,7 @@ data class ParkingSession(
 ) {
     fun parkedAt(spotId: Long, basePrice: BigDecimal): ParkingSession {
         check(status == ParkingSessionStatus.ENTERED) {
-            "Only an entered parking session can be parked"
+            ErrorMessages.ONLY_ENTERED_SESSION_CAN_BE_PARKED
         }
 
         return copy(
@@ -29,10 +30,10 @@ data class ParkingSession(
 
     fun exitedAt(exitTime: Instant, amount: BigDecimal): ParkingSession {
         check(status == ParkingSessionStatus.PARKED) {
-            "Only a parked session can be exited"
+            ErrorMessages.ONLY_PARKED_SESSION_CAN_BE_EXITED
         }
         require(!exitTime.isBefore(entryTime)) {
-            "Exit time must not be before entry time"
+            ErrorMessages.EXIT_TIME_BEFORE_ENTRY_TIME
         }
 
         return copy(

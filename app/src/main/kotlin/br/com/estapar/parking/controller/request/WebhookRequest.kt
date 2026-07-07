@@ -5,6 +5,7 @@ import br.com.estapar.parking.domain.event.EventType
 import br.com.estapar.parking.domain.event.ExitEvent
 import br.com.estapar.parking.domain.event.GarageEvent
 import br.com.estapar.parking.domain.event.ParkedEvent
+import br.com.estapar.parking.exception.ErrorMessages
 import br.com.estapar.parking.exception.InvalidWebhookEventException
 import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotBlank
@@ -14,8 +15,8 @@ import java.time.Instant
 @JvmRecord
 data class WebhookRequest(
     @param:JsonProperty("license_plate")
-    @field:NotBlank
-    @field:Size(max = 10)
+    @field:NotBlank(message = ErrorMessages.LICENSE_PLATE_REQUIRED)
+    @field:Size(max = 10, message = ErrorMessages.LICENSE_PLATE_MAX_SIZE)
     val licensePlate: String,
     @param:JsonProperty("event_type")
     val eventType: EventType,
@@ -46,14 +47,14 @@ data class WebhookRequest(
     }
 
     private fun <T> T?.requiredFor(field: String, type: EventType): T =
-        this ?: throw InvalidWebhookEventException("$field is required for $type event")
+        this ?: throw InvalidWebhookEventException(ErrorMessages.requiredForEvent(field, type.name))
 
     private fun validateCoordinates(latitude: Double, longitude: Double) {
         if (!latitude.isFinite() || latitude !in -90.0..90.0) {
-            throw InvalidWebhookEventException("lat must be between -90 and 90")
+            throw InvalidWebhookEventException(ErrorMessages.LATITUDE_OUT_OF_RANGE)
         }
         if (!longitude.isFinite() || longitude !in -180.0..180.0) {
-            throw InvalidWebhookEventException("lng must be between -180 and 180")
+            throw InvalidWebhookEventException(ErrorMessages.LONGITUDE_OUT_OF_RANGE)
         }
     }
 }

@@ -1,6 +1,6 @@
 package br.com.estapar.parking.service.garage
 
-import br.com.estapar.parking.domain.garage.GarageClient
+import br.com.estapar.parking.client.garage.GarageClient
 import br.com.estapar.parking.repository.GarageRepository
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
