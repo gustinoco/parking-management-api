@@ -1,8 +1,9 @@
 package br.com.estapar.parking.controller
 
+import br.com.estapar.parking.controller.exception.ApiExceptionHandler
 import br.com.estapar.parking.domain.event.EntryEvent
-import br.com.estapar.parking.domain.exception.GarageFullException
-import br.com.estapar.parking.service.WebhookService
+import br.com.estapar.parking.exception.GarageFullException
+import br.com.estapar.parking.service.webhook.WebhookService
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito

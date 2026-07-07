@@ -1,7 +1,7 @@
 package br.com.estapar.parking.controller
 
-import br.com.estapar.parking.domain.WebhookRequest
-import br.com.estapar.parking.service.WebhookService
+import br.com.estapar.parking.controller.request.WebhookRequest
+import br.com.estapar.parking.service.webhook.WebhookService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.PostMapping

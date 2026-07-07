@@ -1,6 +1,6 @@
 package br.com.estapar.parking.repository
 
-import br.com.estapar.parking.domain.garage.GarageConfiguration
+import br.com.estapar.parking.configuration.GarageConfiguration
 import br.com.estapar.parking.domain.garage.ParkingSpot
 import br.com.estapar.parking.domain.garage.Sector
 

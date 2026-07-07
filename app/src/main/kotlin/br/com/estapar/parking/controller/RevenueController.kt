@@ -1,7 +1,8 @@
 package br.com.estapar.parking.controller
 
+import br.com.estapar.parking.controller.response.RevenueResponse
 import br.com.estapar.parking.domain.revenue.RevenueQuery
-import br.com.estapar.parking.service.RevenueService
+import br.com.estapar.parking.service.revenue.RevenueService
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.PastOrPresent
 import jakarta.validation.constraints.Size

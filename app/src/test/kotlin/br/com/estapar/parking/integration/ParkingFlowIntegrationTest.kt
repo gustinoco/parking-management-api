@@ -9,10 +9,10 @@ import br.com.estapar.parking.domain.garage.Sector
 import br.com.estapar.parking.domain.revenue.RevenueQuery
 import br.com.estapar.parking.repository.GarageRepository
 import br.com.estapar.parking.repository.ParkingEventInsightRepository
-import br.com.estapar.parking.service.GarageInitializationService
-import br.com.estapar.parking.service.OutboxPublisher
-import br.com.estapar.parking.service.RevenueService
-import br.com.estapar.parking.service.WebhookService
+import br.com.estapar.parking.service.garage.GarageInitializationService
+import br.com.estapar.parking.messaging.outbox.OutboxPublisher
+import br.com.estapar.parking.service.revenue.RevenueService
+import br.com.estapar.parking.service.webhook.WebhookService
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.apache.kafka.clients.consumer.ConsumerConfig
 import org.apache.kafka.common.serialization.StringDeserializer

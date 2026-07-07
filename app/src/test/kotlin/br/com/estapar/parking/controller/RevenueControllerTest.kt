@@ -1,7 +1,7 @@
 package br.com.estapar.parking.controller
 
 import br.com.estapar.parking.repository.RevenueRepository
-import br.com.estapar.parking.service.RevenueService
+import br.com.estapar.parking.service.revenue.RevenueService
 import org.junit.jupiter.api.Test
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.setup.MockMvcBuilders

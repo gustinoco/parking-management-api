@@ -5,8 +5,8 @@ import br.com.estapar.parking.domain.garage.GarageConfiguration
 import br.com.estapar.parking.domain.garage.ParkingSpot
 import br.com.estapar.parking.domain.garage.Sector
 import br.com.estapar.parking.domain.insight.ParkingEventInsight
-import br.com.estapar.parking.service.GarageQueryService
-import br.com.estapar.parking.service.InsightQueryService
+import br.com.estapar.parking.service.garage.GarageQueryService
+import br.com.estapar.parking.service.insight.InsightQueryService
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito
